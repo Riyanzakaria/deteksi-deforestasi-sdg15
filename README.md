@@ -5,7 +5,7 @@ Repository proyek Learning Problem mata kuliah Praktisi Data Science. Proyek ini
 | Keterangan | Isi |
 | --- | --- |
 | Kelompok | Kelompok 10 |
-| Anggota | Riyan Zakaria Zulkarnain (244311058) dan Andrian Maulana (244311036)  |
+| Anggota | Riyan Zakaria Zulkarnain (244311058) dan Andrian Maulana (244311036) |
 | Kelas | 5B |
 | Program studi | Teknologi Rekayasa Perangkat Lunak |
 | Kampus | Politeknik Negeri Madiun |
@@ -91,8 +91,8 @@ Dataset ini kami pakai karena labelnya memang dirancang untuk membaca isi hutan 
 | Model | Masukan | Cara kerja | Threshold |
 | --- | --- | --- | --- |
 | Baseline: Logistic Regression | Fitur warna dan tekstur citra | Satu pengklasifikasi biner untuk tiap label | Tetap 0,5 |
-| Advanced: Random Forest atau XGBoost | Fitur warna dan tekstur yang sama | Hutan keputusan atau boosting untuk tiap label | Tetap 0,5 |
-| Deep learning: ResNet50 | Citra asli 256 x 256 piksel | Transfer learning, sigmoid pada tiap label, loss binary cross-entropy | Disetel per label pada data validasi |
+| Advanced: Random Forest | Fitur warna dan tekstur yang sama | Hutan keputusan, 200 pohon untuk tiap label | Tetap 0,5 |
+| Deep learning: ResNet50 | Citra asli yang diubah ukurannya ke 224 x 224 piksel | Transfer learning dari bobot ImageNet, backbone dibekukan pada tahap awal, sigmoid pada tiap label, loss binary cross-entropy | Disetel per label pada data validasi |
 
 Protokol evaluasi yang sudah dikunci:
 
@@ -128,8 +128,12 @@ Empat hal berikut kami sadari sejak pengajuan ide dan kami tulis terbuka, karena
 | Pemeriksaan dan pembersihan data | Selesai | Seluruh 40.479 citra dibuka dan diperiksa satu per satu: tidak ada citra rusak, tidak ada berkas hilang, tidak ada duplikat. Hanya 1 baris tanpa label cuaca (train_24448) yang dibuang |
 | Pembagian data | Selesai | Data latih 28.335, validasi 6.071, uji 6.072. Pembagian menjaga proporsi tiap label (deviasi terbesar 0,0014) dan ketiganya saling lepas |
 | Protokol evaluasi | Selesai | F2-score micro pada data uji untuk semua model, F2 dan recall per label, threshold 0,5 untuk dua model pertama dan threshold per label untuk model deep learning |
-| Penyimpanan hasil di repository | Selesai | Notebook eksplorasi yang sudah dijalankan, skrip persiapan data, data bersih, berkas pembagian, dan log pembersihan tersimpan di repository ini |
-| Pelatihan tiga model | Berikutnya | Dimulai dari model baseline, lalu model advanced, terakhir model deep learning. Hasil ketiganya dibandingkan pada data uji yang sama, dilengkapi analisis kesalahan, laporan akhir, dan presentasi |
+| Penyimpanan hasil di repository | Selesai | Notebook eksplorasi, persiapan data, desain model, tuning, dan desain deep learning yang sudah dijalankan tersimpan di repository ini, bersama skrip persiapan data, ekstraksi fitur, pelatihan, dan tuning |
+| Model baseline | Selesai | Logistic Regression di atas 9 fitur warna dan tekstur. Skor F2 micro pada data validasi 0,6954. Recall label langka penyebab deforestasi tinggi (0,71 sampai 0,93), tetapi precision rendah |
+| Model advanced | Selesai | Random Forest 200 pohon per label di atas fitur yang sama. Skor F2 micro pada data validasi 0,7758, lebih tinggi 0,0804 dari baseline, tetapi pada threshold 0,5 lima label langka tidak pernah terprediksi |
+| Tuning hyperparameter | Selesai | Pencarian parameter dengan cross-validation 3 lipatan pada data latih saja. Logistic Regression membaik ke 0,7158 (C = 20, tanpa pembobotan kelas; F2 macro justru turun, dicatat apa adanya), Random Forest membaik ke 0,8160 (kedalaman maksimal 30, min_samples_leaf 2, max_features log2, class_weight balanced). Selisih skor latih dan validasi Random Forest menyempit dari 0,2242 menjadi 0,1600, jadi overfitting berkurang sambil skor validasi naik |
+| Desain deep learning dan training awal | Selesai | ResNet50 transfer learning dirancang dan dihitung parameternya (total 23.542.865, yang dilatih 34.833 pada kepala klasifikasi). Training awal sebagai pemeriksaan di Google Colab dengan GPU Tesla T4 berjalan tanpa kesalahan: loss turun dari 0,7013 ke 0,2757 pada 512 citra contoh |
+| Pelatihan penuh deep learning dan evaluasi akhir | Berikutnya | Melatih ResNet50 sampai selesai, menyetel threshold per label pada data validasi, lalu membandingkan ketiga model satu kali pada data uji yang sampai sekarang belum pernah dipakai, dilengkapi analisis kesalahan, laporan akhir, dan presentasi |
 
 Hasil persiapan data dalam angka:
 
@@ -142,7 +146,15 @@ Hasil persiapan data dalam angka:
 | Data validasi | 6.071 citra |
 | Data uji | 6.072 citra |
 
-Posisi proyek saat ini: seluruh pekerjaan persiapan sudah tuntas dan hasilnya bisa diperiksa ulang di repository ini, dari data mentah sampai berkas pembagiannya. Yang tersisa adalah pekerjaan pemodelan dan pelaporan akhir, yang urutannya sudah kami tetapkan: melatih baseline lebih dulu sebagai patokan, lalu model advanced dan deep learning, membandingkan ketiganya, dan menutupnya dengan laporan akhir serta presentasi.
+Hasil pemodelan pada data validasi (data uji belum dipakai sama sekali):
+
+| Model | F2 micro awal | F2 micro sesudah tuning |
+| --- | --- | --- |
+| Logistic Regression (baseline) | 0,6954 | 0,7158 |
+| Random Forest (advanced) | 0,7758 | 0,8160 |
+| ResNet50 (deep learning) | Belum dilatih penuh | Training awal lolos, loss 0,7013 ke 0,2757 |
+
+Posisi proyek saat ini: persiapan data, dua model pertama, tuning hyperparameter, dan desain deep learning sudah tuntas, dan hasilnya bisa diperiksa ulang di repository ini. Yang tersisa adalah pelatihan penuh ResNet50, evaluasi akhir ketiga model pada data uji, lalu laporan akhir dan presentasi penutup.
 
 Rincian lengkap persiapan data tersedia pada laporan perkembangan di [results/LAPORAN-PERKEMBANGAN.md](results/LAPORAN-PERKEMBANGAN.md).
 
@@ -156,9 +168,19 @@ deteksi-deforestasi-sdg15/
 │   ├── raw/          # arsip dataset asli dari Kaggle (tidak diubah)
 │   └── processed/    # data bersih, berkas pembagian, distribusi label, log pembersihan
 ├── notebooks/
-│   └── 01_eda_dan_persiapan_data.ipynb   # eksplorasi data yang sudah dijalankan
+│   ├── 01_eda_dan_persiapan_data.ipynb   # eksplorasi data dan persiapan data
+│   ├── 01_learning_problem_eda.ipynb     # eksplorasi data untuk pemahaman data
+│   ├── 02_data_preparation.ipynb         # persiapan data resmi
+│   ├── 03_model_design_baseline_ml.ipynb # desain dan pelatihan model baseline
+│   ├── 03_model_design_advanced_ml.ipynb # desain dan pelatihan model advanced
+│   ├── 04_tuning_baseline_ml.ipynb       # tuning hyperparameter model baseline
+│   ├── 04_tuning_advanced_ml.ipynb       # tuning hyperparameter model advanced dan kontrol overfitting
+│   └── 04_deep_learning_design.ipynb     # desain ResNet50 dan hasil training awal di Colab
 ├── scripts/
-│   └── persiapan_data.py                 # pipeline ekstrak, periksa, bersihkan, bagi data
+│   ├── persiapan_data.py                 # pipeline ekstrak, periksa, bersihkan, bagi data
+│   ├── ekstrak_fitur.py                  # ekstraksi 9 fitur warna dan tekstur
+│   ├── latih_model_ml.py                 # pelatihan model baseline dan advanced
+│   └── tuning_model_ml.py                # pencarian hyperparameter kedua model
 └── results/
     └── LAPORAN-PERKEMBANGAN.md           # laporan perkembangan proyek
 ```
