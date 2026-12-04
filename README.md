@@ -14,7 +14,7 @@ Repository proyek Learning Problem mata kuliah Praktisi Data Science. Proyek ini
 | Target | F2 minimal 0,87 pada data uji |
 
 <a id="isi"></a>
-**Isi:** [Tentang Proyek](#tentang-proyek) · [Learning Problem](#learning-problem) · [Keterkaitan dengan SDG](#keterkaitan-dengan-sdg) · [Dataset](#dataset) · [Rancangan Tiga Model](#rancangan-tiga-model) · [Risiko dan Pertimbangan Etika](#risiko-dan-pertimbangan-etika) · [Kemajuan](#kemajuan) · [Struktur Repository](#struktur-repository) · [Menjalankan Ulang Persiapan Data](#menjalankan-ulang-persiapan-data) · [Referensi](#referensi)
+**Isi:** [Tentang Proyek](#tentang-proyek) · [Learning Problem](#learning-problem) · [Keterkaitan dengan SDG](#keterkaitan-dengan-sdg) · [Dataset](#dataset) · [Rancangan Tiga Model](#rancangan-tiga-model) · [Risiko dan Pertimbangan Etika](#risiko-dan-pertimbangan-etika) · [Kemajuan](#kemajuan) · [Rincian Model dan Tuning](#rincian-model-dan-tuning) · [Struktur Repository](#struktur-repository) · [Menjalankan Ulang Persiapan Data](#menjalankan-ulang-persiapan-data) · [Referensi](#referensi)
 
 <a id="tentang-proyek"></a>
 ## Tentang Proyek
@@ -157,6 +157,62 @@ Hasil pemodelan pada data validasi (data uji belum dipakai sama sekali):
 Posisi proyek saat ini: persiapan data, dua model pertama, tuning hyperparameter, dan desain deep learning sudah tuntas, dan hasilnya bisa diperiksa ulang di repository ini. Yang tersisa adalah pelatihan penuh ResNet50, evaluasi akhir ketiga model pada data uji, lalu laporan akhir dan presentasi penutup.
 
 Rincian lengkap persiapan data tersedia pada laporan perkembangan di [results/LAPORAN-PERKEMBANGAN.md](results/LAPORAN-PERKEMBANGAN.md).
+
+<a id="rincian-model-dan-tuning"></a>
+## Rincian Pengerjaan Model dan Tuning
+
+Bagian ini merinci pekerjaan pemodelan tahap demi tahap: apa yang dikerjakan pada tiap tahap, lalu apa hasilnya. Semua skor pada bagian ini dihitung pada data validasi (6.071 citra) dengan threshold 0,5. Data uji tidak dipakai pada satu pun tahap di bawah ini.
+
+### 1. Model baseline: Logistic Regression
+
+**Yang dikerjakan.** Setiap citra diubah menjadi 9 angka fitur warna dan tekstur (rata-rata dan simpangan baku kanal merah, hijau, dan biru, ditambah kecerahan, kontras, dan rasio hijau) dari data latih dan validasi saja. Fitur distandarkan dengan StandardScaler yang di-fit hanya pada data latih. Modelnya satu Logistic Regression untuk tiap label (17 pengklasifikasi biner, pola one-vs-rest) dengan C = 1,0, class_weight balanced supaya label langka mendapat bobot lebih besar, solver lbfgs, dan max_iter 1000. Model dilatih pada 28.335 citra latih, lalu dinilai pada data validasi.
+
+**Hasilnya.** Skor F2 micro 0,6954 (F2 macro 0,4539, recall micro 0,8213) dengan waktu latih hanya 7,16 detik. Pola per labelnya khas model yang berani menebak: recall label langka penyebab deforestasi tinggi (conventional_mine 0,9333, artisinal_mine 0,9020, selective_logging 0,7255, slash_burn 0,7188, blow_down 0,7143), tetapi F2 label yang sama sangat rendah (blow_down 0,0206, slash_burn 0,0591, selective_logging 0,0706, conventional_mine 0,0860), artinya banyak tebakan positifnya meleset dan precision jeblok. Label umum dikerjakan dengan baik (clear 0,9094, primary 0,9027). Kesimpulannya, baseline ini menjadi patokan yang jujur: murah dan berani, tetapi tidak teliti.
+
+### 2. Model advanced: Random Forest
+
+**Yang dikerjakan.** Fitur 9 angka yang sama dipakai tanpa standardisasi, karena model pohon tidak membutuhkannya. Modelnya Random Forest untuk tiap label dengan parameter awal: 200 pohon per label (total 3.400 pohon), kedalaman bebas, min_samples_leaf 1, dan class_weight balanced_subsample. Threshold tetap 0,5, data latih dan validasi sama dengan baseline, supaya perbandingannya murni soal model.
+
+**Hasilnya.** Skor F2 micro naik menjadi 0,7758, lebih tinggi 0,0804 dari baseline (F2 macro 0,3560, recall micro 0,7544), dengan waktu latih 330,75 detik atau sekitar 46 kali baseline. Pada label umum model ini sangat kuat (primary 0,9841, clear 0,9490). Kelemahannya tajam dan menjadi temuan utama tahap ini: pada threshold 0,5 ada lima label yang skor F2-nya 0 karena tidak pernah terprediksi sama sekali, yaitu blooming, blow_down, conventional_mine, selective_logging, dan slash_burn. Sebabnya, peluang dari hutan adalah rata-rata suara pohon, dan untuk kelas yang sangat langka rata-rata itu hampir tidak pernah melewati 0,5. Recall artisinal_mine juga anjlok menjadi 0,2941, dan cultivation (0,1320) serta habitation (0,1317) lemah. Jadi model advanced lebih baik secara keseluruhan, tetapi justru kalah dari baseline pada label langka yang paling penting bagi proyek ini.
+
+Perbandingan lengkap per label pada data validasi, sebelum tuning:
+
+| Label | Jumlah positif | F2 baseline | Recall baseline | F2 advanced | Recall advanced |
+| --- | --- | --- | --- | --- | --- |
+| agriculture | 1.847 | 0,7134 | 0,7282 | 0,7194 | 0,7125 |
+| artisinal_mine | 51 | 0,2659 | 0,9020 | 0,3319 | 0,2941 |
+| bare_ground | 130 | 0,2703 | 0,7615 | 0,0379 | 0,0308 |
+| blooming | 50 | 0,0787 | 0,8200 | 0,0000 | 0,0000 |
+| blow_down | 14 | 0,0206 | 0,7143 | 0,0000 | 0,0000 |
+| clear | 4.264 | 0,9094 | 0,9057 | 0,9490 | 0,9573 |
+| cloudy | 314 | 0,7451 | 0,9459 | 0,6974 | 0,6752 |
+| conventional_mine | 15 | 0,0860 | 0,9333 | 0,0000 | 0,0000 |
+| cultivation | 672 | 0,4743 | 0,6280 | 0,1320 | 0,1116 |
+| habitation | 549 | 0,5591 | 0,7741 | 0,1317 | 0,1111 |
+| haze | 404 | 0,6447 | 0,8713 | 0,5591 | 0,5272 |
+| partly_cloudy | 1.089 | 0,7162 | 0,7282 | 0,7224 | 0,6979 |
+| primary | 5.618 | 0,9027 | 0,8838 | 0,9841 | 0,9877 |
+| road | 1.211 | 0,6847 | 0,7547 | 0,5080 | 0,4831 |
+| selective_logging | 51 | 0,0706 | 0,7255 | 0,0000 | 0,0000 |
+| slash_burn | 32 | 0,0591 | 0,7188 | 0,0000 | 0,0000 |
+| water | 1.111 | 0,5159 | 0,5968 | 0,2789 | 0,2439 |
+
+### 3. Tuning hyperparameter
+
+**Yang dikerjakan.** Kedua model dicari parameter terbaiknya dengan cross-validation 3 lipatan (KFold acak, seed 42) yang hanya berjalan pada data latih, dengan skor tujuan F2 micro multi-label. Untuk Logistic Regression dipakai Grid Search atas 10 kombinasi: C pada 0,1; 0,5; 1; 5; 20 dan class_weight pada balanced atau tanpa pembobotan. Untuk Random Forest dipakai pencarian acak 8 kandidat atas kedalaman maksimal, min_samples_leaf, max_features, dan class_weight; tahap pencarian memakai 40 pohon per label supaya waktu tetap wajar, lalu parameter terbaik dilatih ulang dengan 200 pohon. Skor sebelum dan sesudah tuning dibandingkan pada data validasi yang sama. Sebagai kontrol overfitting, skor data latih dan data validasi tiap model juga dibandingkan sebelum dan sesudah tuning. Seluruh tuning berjalan sekitar 29,7 menit.
+
+**Hasilnya.**
+
+| Model | F2 micro awal | F2 micro sesudah tuning | F2 macro awal | F2 macro sesudah tuning | Recall micro awal | Recall micro sesudah tuning |
+| --- | --- | --- | --- | --- | --- | --- |
+| Logistic Regression | 0,6954 | 0,7158 | 0,4539 | 0,2762 | 0,8213 | 0,6867 |
+| Random Forest | 0,7758 | 0,8160 | 0,3560 | 0,4933 | 0,7544 | 0,8316 |
+
+Parameter terbaik Logistic Regression adalah C = 20 dengan class_weight tanpa pembobotan (skor cross-validation 0,7117). Skor F2 micro-nya naik, tetapi ada harga yang dicatat apa adanya: F2 macro turun dari 0,4539 menjadi 0,2762 dan recall micro turun, karena tanpa pembobotan kelas model lebih mengutamakan label umum dan makin jarang menebak label langka. Untuk tujuan proyek yang menekankan label langka, parameter awal yang seimbang sebenarnya lebih setia, jadi hasil tuning baseline ini dibaca sebagai perbaikan skor keseluruhan dengan pengorbanan di label langka.
+
+Parameter terbaik Random Forest adalah kedalaman maksimal 30, min_samples_leaf 2, max_features log2, dan class_weight balanced (skor cross-validation 0,8135). Berbeda dengan baseline, di sini semua ukuran membaik bersamaan: F2 micro naik 0,0402, F2 macro naik dari 0,3560 menjadi 0,4933, dan recall micro naik menjadi 0,8316.
+
+Kontrol overfitting menunjukkan hal yang sejalan. Sebelum tuning, Random Forest menghafal data latih (skor latih 1,0000 berbanding validasi 0,7758, selisih 0,2242). Sesudah tuning, skor latihnya 0,9760 dan validasi 0,8160, selisih menyempit menjadi 0,1600: pembatasan kedalaman dan syarat daun minimal membuat model kurang menghafal, dan skor validasinya justru naik. Logistic Regression sebaliknya tidak menunjukkan overfitting sama sekali (selisih latih dan validasi hanya 0,0009 sebelum tuning dan minus 0,0039 sesudahnya); masalah model linear ini adalah underfitting, bukan menghafal.
 
 <a id="struktur-repository"></a>
 ## Struktur Repository
