@@ -1,0 +1,67 @@
+{
+ "tahap": "Tahap 4 - Optimization Deep Learning (pelatihan penuh ResNet50)",
+ "tanggal": "2026-12-07",
+ "akun_colab": "riyanzakaria1234@gmail.com",
+ "lingkungan": {"pytorch": "2.14.1+cu130", "gpu": "Tesla T4", "python": "3.13.16"},
+ "ekstraksi_fitur_detik": 132.4,
+ "tahap_A_kepala_fitur_beku": {
+  "riwayat": [
+   {"epoch": 1, "loss": 0.2181, "f2_micro": 0.7868},
+   {"epoch": 2, "loss": 0.1403, "f2_micro": 0.8129},
+   {"epoch": 3, "loss": 0.1286, "f2_micro": 0.8231},
+   {"epoch": 4, "loss": 0.123, "f2_micro": 0.8287},
+   {"epoch": 5, "loss": 0.1194, "f2_micro": 0.8361},
+   {"epoch": 6, "loss": 0.1162, "f2_micro": 0.8406},
+   {"epoch": 7, "loss": 0.1145, "f2_micro": 0.8434},
+   {"epoch": 8, "loss": 0.1128, "f2_micro": 0.8414},
+   {"epoch": 9, "loss": 0.1114, "f2_micro": 0.842},
+   {"epoch": 10, "loss": 0.1105, "f2_micro": 0.8451},
+   {"epoch": 11, "loss": 0.1092, "f2_micro": 0.8468},
+   {"epoch": 12, "loss": 0.1084, "f2_micro": 0.8493},
+   {"epoch": 13, "loss": 0.1077, "f2_micro": 0.8505},
+   {"epoch": 14, "loss": 0.1067, "f2_micro": 0.8503},
+   {"epoch": 15, "loss": 0.1059, "f2_micro": 0.8495},
+   {"epoch": 16, "loss": 0.1059, "f2_micro": 0.8539},
+   {"epoch": 17, "loss": 0.1047, "f2_micro": 0.8504},
+   {"epoch": 18, "loss": 0.1044, "f2_micro": 0.8483},
+   {"epoch": 19, "loss": 0.1039, "f2_micro": 0.8508},
+   {"epoch": 20, "loss": 0.104, "f2_micro": 0.851}
+  ],
+  "f2_micro_terbaik": 0.8539
+ },
+ "tahap_B_fine_tuning_layer4": {
+  "parameter_dilatih": 14999569,
+  "riwayat": [
+   {"epoch": 1, "loss": 0.1323, "f2_micro": 0.867},
+   {"epoch": 2, "loss": 0.11, "f2_micro": 0.8766},
+   {"epoch": 3, "loss": 0.1035, "f2_micro": 0.8782}
+  ],
+  "f2_micro_terbaik": 0.8782
+ },
+ "tahap_C_threshold": {
+  "f2_micro_threshold_05": 0.8782,
+  "f2_micro_threshold_disetel": 0.9064,
+  "f2_macro_threshold_disetel": 0.6742,
+  "threshold_per_label": {"agriculture": 0.13, "artisinal_mine": 0.21, "bare_ground": 0.12, "blooming": 0.06, "blow_down": 0.95, "clear": 0.25, "cloudy": 0.21, "conventional_mine": 0.2, "cultivation": 0.1, "habitation": 0.24, "haze": 0.16, "partly_cloudy": 0.1, "primary": 0.24, "road": 0.17, "selective_logging": 0.06, "slash_burn": 0.05, "water": 0.18},
+  "per_label": {
+   "agriculture": {"f2": 0.8832, "recall": 0.948},
+   "artisinal_mine": {"f2": 0.9057, "recall": 0.9412},
+   "bare_ground": {"f2": 0.435, "recall": 0.5769},
+   "blooming": {"f2": 0.356, "recall": 0.46},
+   "blow_down": {"f2": 0.0, "recall": 0.0},
+   "clear": {"f2": 0.9746, "recall": 0.9878},
+   "cloudy": {"f2": 0.8743, "recall": 0.9299},
+   "conventional_mine": {"f2": 0.6, "recall": 0.6},
+   "cultivation": {"f2": 0.6612, "recall": 0.8497},
+   "habitation": {"f2": 0.7514, "recall": 0.7796},
+   "haze": {"f2": 0.7236, "recall": 0.8218},
+   "partly_cloudy": {"f2": 0.9313, "recall": 0.9688},
+   "primary": {"f2": 0.9898, "recall": 0.9963},
+   "road": {"f2": 0.874, "recall": 0.9339},
+   "selective_logging": {"f2": 0.4299, "recall": 0.5294},
+   "slash_burn": {"f2": 0.2632, "recall": 0.4688},
+   "water": {"f2": 0.8075, "recall": 0.8434}
+  }
+ },
+ "catatan": "Skor Tahap C adalah hasil penyetelan threshold pada data validasi yang sama dengan data penilaiannya, jadi bersifat arah; nilai resmi akhir ditetapkan pada evaluasi data uji di Tahap 5 dengan threshold yang sudah dibekukan ini. Model terbaik (model_terbaik.pt) dan probs_validasi.npy tersimpan di Drive akun riyanzakaria1234, folder hasil_tahap4."
+}
