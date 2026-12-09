@@ -1,0 +1,193 @@
+{
+ "tahap": "Tahap 5 - Predict & Evaluate (evaluasi akhir pada data uji)",
+ "tanggal": "2026-12-09",
+ "protokol": "Model hasil tuning Tahap 3 dilatih ulang pada seluruh data latih, dinilai satu kali pada data uji 6.072 citra, threshold 0,5. Tidak ada penyetelan yang memakai data uji.",
+ "model": {
+  "logistic_regression_tuning": {
+   "f2_micro": 0.7134,
+   "f2_macro": 0.2725,
+   "recall_micro": 0.6836,
+   "per_label": {
+    "agriculture": {
+     "positif_uji": 1847,
+     "f2": 0.5387,
+     "recall": 0.5089
+    },
+    "artisinal_mine": {
+     "positif_uji": 51,
+     "f2": 0.2511,
+     "recall": 0.2157
+    },
+    "bare_ground": {
+     "positif_uji": 129,
+     "f2": 0.0,
+     "recall": 0.0
+    },
+    "blooming": {
+     "positif_uji": 50,
+     "f2": 0.0,
+     "recall": 0.0
+    },
+    "blow_down": {
+     "positif_uji": 15,
+     "f2": 0.0,
+     "recall": 0.0
+    },
+    "clear": {
+     "positif_uji": 4265,
+     "f2": 0.9452,
+     "recall": 0.9599
+    },
+    "cloudy": {
+     "positif_uji": 313,
+     "f2": 0.6149,
+     "recall": 0.5847
+    },
+    "conventional_mine": {
+     "positif_uji": 15,
+     "f2": 0.082,
+     "recall": 0.0667
+    },
+    "cultivation": {
+     "positif_uji": 671,
+     "f2": 0.011,
+     "recall": 0.0089
+    },
+    "habitation": {
+     "positif_uji": 549,
+     "f2": 0.0372,
+     "recall": 0.031
+    },
+    "haze": {
+     "positif_uji": 405,
+     "f2": 0.1097,
+     "recall": 0.0963
+    },
+    "partly_cloudy": {
+     "positif_uji": 1089,
+     "f2": 0.5374,
+     "recall": 0.4931
+    },
+    "primary": {
+     "positif_uji": 5633,
+     "f2": 0.9802,
+     "recall": 0.9842
+    },
+    "road": {
+     "positif_uji": 1210,
+     "f2": 0.3398,
+     "recall": 0.3083
+    },
+    "selective_logging": {
+     "positif_uji": 51,
+     "f2": 0.0,
+     "recall": 0.0
+    },
+    "slash_burn": {
+     "positif_uji": 31,
+     "f2": 0.0,
+     "recall": 0.0
+    },
+    "water": {
+     "positif_uji": 1112,
+     "f2": 0.185,
+     "recall": 0.1574
+    }
+   },
+   "waktu_latih_detik": 7.5
+  },
+  "random_forest_tuning": {
+   "f2_micro": 0.8207,
+   "f2_macro": 0.5055,
+   "recall_micro": 0.8373,
+   "per_label": {
+    "agriculture": {
+     "positif_uji": 1847,
+     "f2": 0.7936,
+     "recall": 0.8219
+    },
+    "artisinal_mine": {
+     "positif_uji": 51,
+     "f2": 0.5166,
+     "recall": 0.549
+    },
+    "bare_ground": {
+     "positif_uji": 129,
+     "f2": 0.2346,
+     "recall": 0.2248
+    },
+    "blooming": {
+     "positif_uji": 50,
+     "f2": 0.1688,
+     "recall": 0.16
+    },
+    "blow_down": {
+     "positif_uji": 15,
+     "f2": 0.0,
+     "recall": 0.0
+    },
+    "clear": {
+     "positif_uji": 4265,
+     "f2": 0.9369,
+     "recall": 0.9367
+    },
+    "cloudy": {
+     "positif_uji": 313,
+     "f2": 0.7683,
+     "recall": 0.8115
+    },
+    "conventional_mine": {
+     "positif_uji": 15,
+     "f2": 0.2817,
+     "recall": 0.2667
+    },
+    "cultivation": {
+     "positif_uji": 671,
+     "f2": 0.4477,
+     "recall": 0.4799
+    },
+    "habitation": {
+     "positif_uji": 549,
+     "f2": 0.5081,
+     "recall": 0.5811
+    },
+    "haze": {
+     "positif_uji": 405,
+     "f2": 0.7077,
+     "recall": 0.763
+    },
+    "partly_cloudy": {
+     "positif_uji": 1089,
+     "f2": 0.7968,
+     "recall": 0.8053
+    },
+    "primary": {
+     "positif_uji": 5633,
+     "f2": 0.9678,
+     "recall": 0.9636
+    },
+    "road": {
+     "positif_uji": 1210,
+     "f2": 0.6867,
+     "recall": 0.7397
+    },
+    "selective_logging": {
+     "positif_uji": 51,
+     "f2": 0.1025,
+     "recall": 0.098
+    },
+    "slash_burn": {
+     "positif_uji": 31,
+     "f2": 0.1515,
+     "recall": 0.1613
+    },
+    "water": {
+     "positif_uji": 1112,
+     "f2": 0.524,
+     "recall": 0.5432
+    }
+   },
+   "waktu_latih_detik": 258.31
+  }
+ }
+}

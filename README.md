@@ -266,6 +266,23 @@ Skornya naik di tiap langkah. Kepala di atas fitur beku mencapai F2 micro valida
 
 Yang paling terasa berubah adalah label inti. Artisinal_mine, yang pada Random Forest awal hampir tidak pernah terprediksi, di sini mendapat F2 0,9057 dengan recall 0,9412. Conventional_mine mencapai 0,6000, selective_logging 0,4299, dan slash_burn 0,2632 dengan recall 0,4688, dari hanya 32 contoh positif di validasi. Threshold slash_burn turun sampai 0,05, paling rendah di antara semua label, karena pada label ini kami memang lebih memilih model yang berani menebak daripada melewatkan bekas bakar yang sebenarnya ada. Satu label tetap gagal total, yaitu blow_down dengan F2 0. Label itu hanya punya 14 contoh positif di validasi dan pola visualnya paling sulit dipisahkan dari tutupan lahan di sekitarnya. Model terbaik beserta threshold beku dan peluang validasinya tersimpan, siap dipakai pada evaluasi akhir dan demo.
 
+<a id="64-evaluasi-akhir-pada-data-uji"></a>
+### 6.4 Evaluasi Akhir pada Data Uji
+
+Data uji akhirnya dibuka pada 9 Desember 2026, satu kali, sesudah semua keputusan pemodelan selesai. Aturannya sama untuk ketiga model: yang dinilai adalah model hasil pekerjaan sebelumnya apa adanya, tanpa penyetelan baru. Dua model machine learning memakai threshold tetap 0,5, sedangkan ResNet50 memakai threshold per label yang dibekukan di Tahap 4.
+
+Hasilnya, F2 micro pada 6.072 citra uji:
+
+| Model | F2 micro |
+| --- | --- |
+| Logistic Regression sesudah tuning | 0,7134 |
+| Random Forest sesudah tuning | 0,8207 |
+| ResNet50 dengan threshold beku | 0,9044 |
+
+Dua model machine learning hasilnya dekat sekali dengan angka validasinya masing-masing, 0,7158 dan 0,8160, jadi tidak ada penurunan yang mengagetkan. ResNet50 mendapat 0,9044 dan melewati target proyek 0,87 pada penilaian resminya. Sebagai pembanding, dengan threshold seragam 0,5 skornya 0,8764, jadi sebagian keunggulan itu memang datang dari penyetelan threshold di Tahap 4, dan sebagian lagi dari modelnya sendiri yang sudah di atas dua model lain bahkan sebelum threshold disetel.
+
+Rincian per labelnya sejalan dengan yang terlihat di validasi. Label inti terbagi dua: artisinal_mine 0,7854 dan conventional_mine 0,6944 cukup tertangkap, sedangkan selective_logging 0,3571 dan slash_burn 0,2465 tetap lemah. blow_down sekali lagi nol, dari 15 contoh positif tidak ada yang terdeteksi. Kelemahan itu bukan kejutan dari data uji, melainkan pola yang sama yang sudah muncul sejak validasi dan memang belum terpecahkan sampai akhir. Rincian lengkapnya ada pada notebook 06 dan berkas results/hasil_evaluasi_akhir_ml.json serta results/hasil_evaluasi_akhir_dl.json.
+
 <a id="kemajuan-proyek"></a>
 ## Kemajuan Proyek
 
@@ -282,9 +299,10 @@ Ringkasan status seluruh pekerjaan, mengikuti urutan bab di atas:
 | Tuning hyperparameter (Bab 6.2.4 dan 6.2.5) | Selesai | Logistic Regression membaik ke 0,7158 dengan catatan trade-off pada label langka; Random Forest membaik ke 0,8160 dan overfitting-nya berkurang |
 | Desain deep learning dan training awal (Bab 6.3) | Selesai | ResNet50 dirancang, parameter terverifikasi 23.542.865, dan training awal di Colab lolos dengan loss turun dari 0,7013 ke 0,2757 |
 | Pelatihan penuh deep learning (Bab 6.3.6) | Selesai | ResNet50 dilatih penuh di Colab pada 7 Desember 2026. F2 micro validasi 0,8782 pada threshold 0,5 dan 0,9064 sesudah threshold per label disetel; rincian per tahap ada pada notebook 05 dan results/hasil_tahap4.json |
-| Evaluasi akhir dan demo | Berikutnya | Membandingkan ketiga model satu kali pada data uji yang sampai sekarang belum pernah dipakai, dengan threshold yang sudah dibekukan. Sesudah itu laporan akhir, demo Streamlit, dan presentasi penutup |
+| Evaluasi akhir pada data uji (Bab 6.4) | Selesai | Ketiga model dibandingkan satu kali pada data uji 6.072 citra pada 9 Desember 2026. Logistic Regression 0,7134, Random Forest 0,8207, dan ResNet50 0,9044 dengan threshold beku, melewati target proyek 0,87 |
+| Demo, laporan akhir, dan presentasi | Berikutnya | Demo Streamlit memakai model ResNet50 final, laporan lengkap gabungan semua bab, lalu presentasi penutup |
 
-Posisi proyek saat ini: Bab 1 sampai Bab 5 tuntas, dan Bab 6 selesai sampai pelatihan penuh deep learning. Yang tersisa tinggal evaluasi akhir pada data uji, lalu laporan akhir, demo, dan presentasi.
+Posisi proyek saat ini: seluruh pemodelan dan evaluasi sudah tuntas, dan model terbaiknya jelas ResNet50. Yang tersisa tinggal demo Streamlit, laporan akhir, dan presentasi penutup.
 
 <a id="risiko-dan-pertimbangan-etika"></a>
 ## Risiko dan Pertimbangan Etika
@@ -316,7 +334,8 @@ deteksi-deforestasi-sdg15/
 │   ├── 04_tuning_baseline_ml.ipynb       # tuning hyperparameter model baseline (Bab 6.2.4)
 │   ├── 04_tuning_advanced_ml.ipynb       # tuning model advanced dan kontrol overfitting (Bab 6.2.4 dan 6.2.5)
 │   ├── 04_deep_learning_design.ipynb     # desain ResNet50 dan hasil training awal di Colab (Bab 6.3)
-│   └── 05_deep_learning_training.ipynb   # pelatihan penuh ResNet50 dan penyetelan threshold (Bab 6.3.6)
+│   ├── 05_deep_learning_training.ipynb   # pelatihan penuh ResNet50 dan penyetelan threshold (Bab 6.3.6)
+│   └── 06_evaluasi_akhir.ipynb           # evaluasi akhir ketiga model pada data uji (Bab 6.4)
 ├── scripts/
 │   ├── persiapan_data.py                 # pipeline ekstrak, periksa, bersihkan, bagi data
 │   ├── ekstrak_fitur.py                  # ekstraksi 9 fitur warna dan tekstur
