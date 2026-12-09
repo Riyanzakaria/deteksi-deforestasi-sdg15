@@ -258,6 +258,14 @@ Citra diubah ukurannya dari 256 x 256 menjadi 224 x 224 piksel sesuai ukuran sta
 
 Sebelum pelatihan penuh, model dijalankan sebagai training awal di Google Colab dengan GPU Tesla T4 (PyTorch 2.14.1) untuk memastikan seluruh pipa berjalan: data terbaca, model terbangun, dan loss bergerak turun. Pada subset 512 citra latih, 1 epoch, batch 32 (16 batch, sekitar 7 detik), loss turun dari 0,7013 pada batch pertama menjadi 0,2757 pada batch terakhir, tanpa kesalahan. Pemeriksaan ini dinyatakan lolos; pelatihan penuhnya adalah pekerjaan tahap berikutnya.
 
+#### 6.3.6 Pelatihan Penuh dan Penyetelan Threshold
+
+Pelatihan penuh dijalankan di Google Colab (Tesla T4) pada 7 Desember 2026, memakai data latih dan validasi saja. Jalannya dibagi tiga langkah. Pertama, fitur dari backbone yang dibekukan diekstrak sekali untuk seluruh citra (132,4 detik), lalu kepala klasifikasi dilatih di atas fitur itu selama 20 epoch. Kedua, kepala terbaik dipasang kembali ke model utuh dan blok terakhir backbone (layer4) dibuka untuk fine-tuning 3 epoch dengan laju belajar lebih kecil. Ketiga, threshold tiap label dicari satu per satu pada data validasi, dari 0,05 sampai 0,95, dan dipilih yang memberi F2 tertinggi untuk label itu. Threshold hasil pencarian ini dibekukan dan tidak diubah lagi sesudahnya.
+
+Skornya naik di tiap langkah. Kepala di atas fitur beku mencapai F2 micro validasi terbaik 0,8539 pada epoch 16, sesudah itu bergerak datar di sekitar 0,85. Fine-tuning layer4 menaikkannya menjadi 0,8782. Penyetelan threshold memberi lompatan terakhir ke 0,9064 (F2 macro 0,6742). Angka itu sudah melewati target proyek 0,87, walaupun penetapan resminya tetap menunggu evaluasi pada data uji, karena threshold dicari dan dinilai pada data validasi yang sama. Skor tahap ketiga ini kami baca sebagai arah, bukan nilai akhir.
+
+Yang paling terasa berubah adalah label inti. Artisinal_mine, yang pada Random Forest awal hampir tidak pernah terprediksi, di sini mendapat F2 0,9057 dengan recall 0,9412. Conventional_mine mencapai 0,6000, selective_logging 0,4299, dan slash_burn 0,2632 dengan recall 0,4688, dari hanya 32 contoh positif di validasi. Threshold slash_burn turun sampai 0,05, paling rendah di antara semua label, karena pada label ini kami memang lebih memilih model yang berani menebak daripada melewatkan bekas bakar yang sebenarnya ada. Satu label tetap gagal total, yaitu blow_down dengan F2 0. Label itu hanya punya 14 contoh positif di validasi dan pola visualnya paling sulit dipisahkan dari tutupan lahan di sekitarnya. Model terbaik beserta threshold beku dan peluang validasinya tersimpan, siap dipakai pada evaluasi akhir dan demo.
+
 <a id="kemajuan-proyek"></a>
 ## Kemajuan Proyek
 
@@ -273,9 +281,10 @@ Ringkasan status seluruh pekerjaan, mengikuti urutan bab di atas:
 | Model advanced (Bab 6.2) | Selesai | Random Forest, F2 micro validasi 0,7758 |
 | Tuning hyperparameter (Bab 6.2.4 dan 6.2.5) | Selesai | Logistic Regression membaik ke 0,7158 dengan catatan trade-off pada label langka; Random Forest membaik ke 0,8160 dan overfitting-nya berkurang |
 | Desain deep learning dan training awal (Bab 6.3) | Selesai | ResNet50 dirancang, parameter terverifikasi 23.542.865, dan training awal di Colab lolos dengan loss turun dari 0,7013 ke 0,2757 |
-| Pelatihan penuh deep learning dan evaluasi akhir | Berikutnya | Melatih ResNet50 sampai selesai, menyetel threshold per label pada data validasi, lalu membandingkan ketiga model satu kali pada data uji yang sampai sekarang belum pernah dipakai, dilengkapi analisis kesalahan, laporan akhir, dan presentasi |
+| Pelatihan penuh deep learning (Bab 6.3.6) | Selesai | ResNet50 dilatih penuh di Colab pada 7 Desember 2026. F2 micro validasi 0,8782 pada threshold 0,5 dan 0,9064 sesudah threshold per label disetel; rincian per tahap ada pada notebook 05 dan results/hasil_tahap4.json |
+| Evaluasi akhir dan demo | Berikutnya | Membandingkan ketiga model satu kali pada data uji yang sampai sekarang belum pernah dipakai, dengan threshold yang sudah dibekukan. Sesudah itu laporan akhir, demo Streamlit, dan presentasi penutup |
 
-Posisi proyek saat ini: Bab 1 sampai Bab 5 tuntas, dan Bab 6 selesai sampai desain deep learning dan training awalnya. Yang tersisa adalah pelatihan penuh ResNet50, evaluasi akhir ketiga model pada data uji, lalu laporan akhir dan presentasi penutup.
+Posisi proyek saat ini: Bab 1 sampai Bab 5 tuntas, dan Bab 6 selesai sampai pelatihan penuh deep learning. Yang tersisa tinggal evaluasi akhir pada data uji, lalu laporan akhir, demo, dan presentasi.
 
 <a id="risiko-dan-pertimbangan-etika"></a>
 ## Risiko dan Pertimbangan Etika
@@ -306,7 +315,8 @@ deteksi-deforestasi-sdg15/
 │   ├── 03_model_design_advanced_ml.ipynb # desain dan pelatihan model advanced (Bab 6.2)
 │   ├── 04_tuning_baseline_ml.ipynb       # tuning hyperparameter model baseline (Bab 6.2.4)
 │   ├── 04_tuning_advanced_ml.ipynb       # tuning model advanced dan kontrol overfitting (Bab 6.2.4 dan 6.2.5)
-│   └── 04_deep_learning_design.ipynb     # desain ResNet50 dan hasil training awal di Colab (Bab 6.3)
+│   ├── 04_deep_learning_design.ipynb     # desain ResNet50 dan hasil training awal di Colab (Bab 6.3)
+│   └── 05_deep_learning_training.ipynb   # pelatihan penuh ResNet50 dan penyetelan threshold (Bab 6.3.6)
 ├── scripts/
 │   ├── persiapan_data.py                 # pipeline ekstrak, periksa, bersihkan, bagi data
 │   ├── ekstrak_fitur.py                  # ekstraksi 9 fitur warna dan tekstur
