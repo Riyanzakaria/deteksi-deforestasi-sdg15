@@ -1,0 +1,147 @@
+{
+  "catatan": "Threshold disetel dan dinilai pada data validasi yang sama; nilai final ditetapkan nanti pada data uji dengan threshold dibekukan.",
+  "baseline_logistic_regression": {
+    "sebelum_tuning": {
+      "f2_micro": 0.6954,
+      "akurasi_exact_match": 0.0501,
+      "label_f2_nol": [],
+      "per_label_f2": {
+        "agriculture": 0.7134,
+        "artisinal_mine": 0.2659,
+        "bare_ground": 0.2703,
+        "blooming": 0.0787,
+        "blow_down": 0.0206,
+        "clear": 0.9094,
+        "cloudy": 0.7451,
+        "conventional_mine": 0.086,
+        "cultivation": 0.4743,
+        "habitation": 0.5591,
+        "haze": 0.6447,
+        "partly_cloudy": 0.7162,
+        "primary": 0.9027,
+        "road": 0.6847,
+        "selective_logging": 0.0706,
+        "slash_burn": 0.0591,
+        "water": 0.5159
+      }
+    },
+    "sesudah_tuning": {
+      "f2_micro": 0.7925,
+      "akurasi_exact_match": 0.1267,
+      "label_f2_nol": [],
+      "per_label_f2": {
+        "agriculture": 0.8013,
+        "artisinal_mine": 0.5657,
+        "bare_ground": 0.2991,
+        "blooming": 0.0994,
+        "blow_down": 0.0232,
+        "clear": 0.9498,
+        "cloudy": 0.7662,
+        "conventional_mine": 0.2308,
+        "cultivation": 0.5033,
+        "habitation": 0.5724,
+        "haze": 0.6574,
+        "partly_cloudy": 0.763,
+        "primary": 0.9832,
+        "road": 0.7239,
+        "selective_logging": 0.0804,
+        "slash_burn": 0.0685,
+        "water": 0.5926
+      }
+    },
+    "threshold_terpilih": {
+      "agriculture": 0.34,
+      "artisinal_mine": 0.93,
+      "bare_ground": 0.68,
+      "blooming": 0.8,
+      "blow_down": 0.61,
+      "clear": 0.2,
+      "cloudy": 0.71,
+      "conventional_mine": 0.95,
+      "cultivation": 0.46,
+      "habitation": 0.4,
+      "haze": 0.64,
+      "partly_cloudy": 0.34,
+      "primary": 0.05,
+      "road": 0.36,
+      "selective_logging": 0.65,
+      "slash_burn": 0.57,
+      "water": 0.36
+    }
+  },
+  "advanced_random_forest": {
+    "sebelum_tuning": {
+      "f2_micro": 0.7772,
+      "akurasi_exact_match": 0.5054,
+      "label_f2_nol": [
+        "blooming",
+        "blow_down",
+        "conventional_mine",
+        "selective_logging",
+        "slash_burn"
+      ],
+      "per_label_f2": {
+        "agriculture": 0.722,
+        "artisinal_mine": 0.3319,
+        "bare_ground": 0.0379,
+        "blooming": 0.0,
+        "blow_down": 0.0,
+        "clear": 0.9495,
+        "cloudy": 0.6969,
+        "conventional_mine": 0.0,
+        "cultivation": 0.137,
+        "habitation": 0.1401,
+        "haze": 0.5634,
+        "partly_cloudy": 0.7228,
+        "primary": 0.9843,
+        "road": 0.5126,
+        "selective_logging": 0.0,
+        "slash_burn": 0.0,
+        "water": 0.2836
+      }
+    },
+    "sesudah_tuning": {
+      "f2_micro": 0.8449,
+      "akurasi_exact_match": 0.3169,
+      "label_f2_nol": [],
+      "per_label_f2": {
+        "agriculture": 0.8343,
+        "artisinal_mine": 0.6367,
+        "bare_ground": 0.3372,
+        "blooming": 0.2124,
+        "blow_down": 0.1613,
+        "clear": 0.9644,
+        "cloudy": 0.7907,
+        "conventional_mine": 0.2381,
+        "cultivation": 0.5522,
+        "habitation": 0.5926,
+        "haze": 0.7161,
+        "partly_cloudy": 0.8098,
+        "primary": 0.988,
+        "road": 0.7416,
+        "selective_logging": 0.25,
+        "slash_burn": 0.1691,
+        "water": 0.6534
+      }
+    },
+    "threshold_terpilih": {
+      "agriculture": 0.17,
+      "artisinal_mine": 0.22,
+      "bare_ground": 0.06,
+      "blooming": 0.08,
+      "blow_down": 0.15,
+      "clear": 0.28,
+      "cloudy": 0.15,
+      "conventional_mine": 0.08,
+      "cultivation": 0.09,
+      "habitation": 0.09,
+      "haze": 0.14,
+      "partly_cloudy": 0.12,
+      "primary": 0.24,
+      "road": 0.13,
+      "selective_logging": 0.05,
+      "slash_burn": 0.08,
+      "water": 0.12
+    }
+  }
+}

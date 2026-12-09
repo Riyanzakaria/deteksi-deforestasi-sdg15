@@ -1,0 +1,250 @@
+{
+ "tahap": "Tahap 3 - Tuning hyperparameter (Bab 6.2.4) dan kontrol overfitting (Bab 6.2.5)",
+ "seed": 42,
+ "protokol": {
+  "cross_validation": "KFold 3 lipatan, shuffle, seed 42, hanya pada data latih (28.335 citra)",
+  "skor_tuning": "F2 micro multi-label (beta=2), scorer khusus make_scorer(fbeta_score)",
+  "evaluasi_sebelum_sesudah": "data validasi (6.071 citra), threshold 0,5 tetap",
+  "data_uji": "tidak dibaca dan tidak disentuh pada skrip ini"
+ },
+ "catatan_jalan": "Jalan pertama 3 Des 2026 berhenti pada tahap pencarian Random Forest karena format daftar kandidat ParameterSampler tidak dibungkus list satu elemen untuk GridSearchCV (TypeError sebelum fit pertama tahap itu). Hasil LR jalan pertama (terbaik C=20, class_weight=None, CV 0,7117, validasi 0,7158) tersimpan di berkas hasil versi jalan pertama dan digantikan hasil jalan ulang penuh setelah perbaikan, agar semua angka berasal dari satu jalan yang utuh.",
+ "ukuran_data": {
+  "latih": 28335,
+  "validasi": 6071
+ },
+ "baseline_logistic_regression": {
+  "parameter_awal": {
+   "C": 1.0,
+   "class_weight": "balanced",
+   "solver": "lbfgs",
+   "max_iter": 1000
+  },
+  "latih_sebelum_tuning": {
+   "f2_micro": 0.6962757272263996,
+   "f2_macro": 0.4550255105487072,
+   "recall_micro": 0.8230152681139823
+  },
+  "validasi_sebelum_tuning": {
+   "f2_micro": 0.6953800095257535,
+   "f2_macro": 0.4539249125329789,
+   "recall_micro": 0.8212604752611641
+  },
+  "waktu_fit_awal_detik": 8.62,
+  "ruang_pencarian": {
+   "metode": "GridSearchCV",
+   "C": [
+    0.1,
+    0.5,
+    1.0,
+    5.0,
+    20.0
+   ],
+   "class_weight": [
+    "balanced",
+    null
+   ],
+   "jumlah_kombinasi": 10,
+   "lipatan_cv": 3
+  },
+  "parameter_terbaik": {
+   "C": 20.0,
+   "class_weight": null
+  },
+  "skor_cv_terbaik": 0.7117179171667173,
+  "waktu_search_detik": 141.85,
+  "latih_sesudah_tuning": {
+   "f2_micro": 0.711970910510273,
+   "f2_macro": 0.26683093017401643,
+   "recall_micro": 0.6816684286873356
+  },
+  "validasi_sesudah_tuning": {
+   "f2_micro": 0.7158499371746545,
+   "f2_macro": 0.27621166505970823,
+   "recall_micro": 0.6867179428309035
+  },
+  "waktu_refit_final_detik": 5.41
+ },
+ "advanced_random_forest": {
+  "parameter_awal": {
+   "n_estimators": 200,
+   "class_weight": "balanced_subsample",
+   "max_depth": null,
+   "min_samples_leaf": 1,
+   "max_features": 1.0
+  },
+  "latih_sebelum_tuning": {
+   "f2_micro": 1.0,
+   "f2_macro": 1.0,
+   "recall_micro": 1.0
+  },
+  "validasi_sebelum_tuning": {
+   "f2_micro": 0.7757918471909051,
+   "f2_macro": 0.3559904049002602,
+   "recall_micro": 0.7543909998852026
+  },
+  "waktu_fit_awal_detik": 355.34,
+  "ruang_pencarian": {
+   "metode": "RandomizedSearchCV (kandidat dari ParameterSampler dievaluasi via GridSearchCV)",
+   "jumlah_kandidat": 8,
+   "lipatan_cv": 3,
+   "max_depth": [
+    "None",
+    10,
+    20,
+    30
+   ],
+   "min_samples_leaf": [
+    1,
+    2,
+    4
+   ],
+   "max_features": [
+    "sqrt",
+    "log2",
+    1.0
+   ],
+   "class_weight": [
+    "balanced_subsample",
+    "balanced",
+    "None"
+   ],
+   "n_estimators_tahap_search": 40,
+   "catatan_waktu": "n_estimators tahap search diturunkan ke 40 (dari 200) karena kalibrasi VM: satu fit 50 pohon pada 2/3 data latih membutuhkan 60 detik; 8 kandidat x 3 lipatan dengan 200 pohon tidak selesai dalam batas waktu CPU yang wajar. Model final di-refit dengan n_estimators=200."
+  },
+  "kandidat_dan_skor_cv": [
+   {
+    "params": {
+     "class_weight": "None",
+     "max_depth": "None",
+     "max_features": "log2",
+     "min_samples_leaf": 4,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.7755316970040965
+   },
+   {
+    "params": {
+     "class_weight": "balanced_subsample",
+     "max_depth": 10,
+     "max_features": "sqrt",
+     "min_samples_leaf": 2,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.8048520926199939
+   },
+   {
+    "params": {
+     "class_weight": "balanced_subsample",
+     "max_depth": "None",
+     "max_features": "log2",
+     "min_samples_leaf": 2,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.790074035009298
+   },
+   {
+    "params": {
+     "class_weight": "None",
+     "max_depth": 10,
+     "max_features": "sqrt",
+     "min_samples_leaf": 4,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.7693126866755198
+   },
+   {
+    "params": {
+     "class_weight": "balanced",
+     "max_depth": 20,
+     "max_features": 1.0,
+     "min_samples_leaf": 4,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.8110492436209054
+   },
+   {
+    "params": {
+     "class_weight": "balanced",
+     "max_depth": 30,
+     "max_features": "log2",
+     "min_samples_leaf": 2,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.8134907780732098
+   },
+   {
+    "params": {
+     "class_weight": "balanced_subsample",
+     "max_depth": 30,
+     "max_features": "log2",
+     "min_samples_leaf": 1,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.77927388868669
+   },
+   {
+    "params": {
+     "class_weight": "balanced",
+     "max_depth": 10,
+     "max_features": "sqrt",
+     "min_samples_leaf": 1,
+     "n_estimators": 40
+    },
+    "skor_cv_f2_micro": 0.7915601888609478
+   }
+  ],
+  "parameter_terbaik_tahap_search": {
+   "class_weight": "balanced",
+   "max_depth": 30,
+   "max_features": "log2",
+   "min_samples_leaf": 2,
+   "n_estimators": 40
+  },
+  "skor_cv_terbaik": 0.8134907780732098,
+  "waktu_search_detik": 984.49,
+  "parameter_final": {
+   "class_weight": "balanced",
+   "max_depth": 30,
+   "max_features": "log2",
+   "min_samples_leaf": 2,
+   "n_estimators": 200
+  },
+  "latih_sesudah_tuning": {
+   "f2_micro": 0.9759548926882503,
+   "f2_macro": 0.9549889766807633,
+   "recall_micro": 0.9894401691539843
+  },
+  "validasi_sesudah_tuning": {
+   "f2_micro": 0.8159587289786999,
+   "f2_macro": 0.4932629131117862,
+   "recall_micro": 0.831592239696935
+  },
+  "waktu_refit_final_detik": 287.8
+ },
+ "kontrol_overfitting_random_forest": {
+  "sebelum_tuning": {
+   "f2_micro_latih": 1.0,
+   "f2_micro_validasi": 0.7757918471909051,
+   "selisih_latih_kurang_validasi": 0.2242081528090949
+  },
+  "sesudah_tuning": {
+   "f2_micro_latih": 0.9759548926882503,
+   "f2_micro_validasi": 0.8159587289786999,
+   "selisih_latih_kurang_validasi": 0.1599961637095504
+  },
+  "catatan": "Skor latih dihitung pada data yang dipakai melatih model yang sama, jadi hanya dipakai sebagai indikator selisih generalisasi, bukan sebagai skor kinerja."
+ },
+ "kontrol_overfitting_logistic_regression": {
+  "sebelum_tuning": {
+   "f2_micro_latih": 0.6962757272263996,
+   "f2_micro_validasi": 0.6953800095257535,
+   "selisih_latih_kurang_validasi": 0.0008957177006461148
+  },
+  "sesudah_tuning": {
+   "f2_micro_latih": 0.711970910510273,
+   "f2_micro_validasi": 0.7158499371746545,
+   "selisih_latih_kurang_validasi": -0.0038790266643815574
+  }
+ },
+ "total_waktu_detik": 1784.57
+}

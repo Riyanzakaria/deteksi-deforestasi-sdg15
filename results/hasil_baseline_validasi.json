@@ -1,0 +1,102 @@
+{
+ "model": "Logistic Regression (one-vs-rest, MultiOutputClassifier)",
+ "hyperparameter": {
+  "C": 1.0,
+  "max_iter": 1000,
+  "class_weight": "balanced",
+  "solver": "lbfgs",
+  "threshold": 0.5,
+  "scaler": "StandardScaler di-fit hanya pada data latih"
+ },
+ "waktu_latih_detik": 7.16,
+ "f2_micro": 0.6953800095257535,
+ "f2_macro": 0.4539249125329789,
+ "recall_micro": 0.8212604752611641,
+ "per_label": {
+  "agriculture": {
+   "f2": 0.7133764718362151,
+   "recall": 0.7282079047103411,
+   "positif_validasi": 1847
+  },
+  "artisinal_mine": {
+   "f2": 0.2658959537572254,
+   "recall": 0.9019607843137255,
+   "positif_validasi": 51
+  },
+  "bare_ground": {
+   "f2": 0.2703440742763517,
+   "recall": 0.7615384615384615,
+   "positif_validasi": 130
+  },
+  "blooming": {
+   "f2": 0.07872503840245776,
+   "recall": 0.82,
+   "positif_validasi": 50
+  },
+  "blow_down": {
+   "f2": 0.02058460271716756,
+   "recall": 0.7142857142857143,
+   "positif_validasi": 14
+  },
+  "clear": {
+   "f2": 0.9094334290962182,
+   "recall": 0.9057223264540337,
+   "positif_validasi": 4264
+  },
+  "cloudy": {
+   "f2": 0.7451078775715002,
+   "recall": 0.945859872611465,
+   "positif_validasi": 314
+  },
+  "conventional_mine": {
+   "f2": 0.085995085995086,
+   "recall": 0.9333333333333333,
+   "positif_validasi": 15
+  },
+  "cultivation": {
+   "f2": 0.4742638795234884,
+   "recall": 0.6279761904761905,
+   "positif_validasi": 672
+  },
+  "habitation": {
+   "f2": 0.5590634043672718,
+   "recall": 0.7741347905282332,
+   "positif_validasi": 549
+  },
+  "haze": {
+   "f2": 0.6446886446886447,
+   "recall": 0.8712871287128713,
+   "positif_validasi": 404
+  },
+  "partly_cloudy": {
+   "f2": 0.716221098265896,
+   "recall": 0.7281910009182736,
+   "positif_validasi": 1089
+  },
+  "primary": {
+   "f2": 0.9026944474746373,
+   "recall": 0.8837664649341402,
+   "positif_validasi": 5618
+  },
+  "road": {
+   "f2": 0.684746778543602,
+   "recall": 0.7547481420313791,
+   "positif_validasi": 1211
+  },
+  "selective_logging": {
+   "f2": 0.07058374666157954,
+   "recall": 0.7254901960784313,
+   "positif_validasi": 51
+  },
+  "slash_burn": {
+   "f2": 0.05912596401028278,
+   "recall": 0.71875,
+   "positif_validasi": 32
+  },
+  "water": {
+   "f2": 0.5158730158730159,
+   "recall": 0.5967596759675967,
+   "positif_validasi": 1111
+  }
+ }
+}
