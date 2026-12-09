@@ -593,8 +593,8 @@ deteksi-deforestasi-sdg15/
 │   └── indonesia/                        # citra satelit Indonesia, termasuk ubin Sentinel-2 Kalimantan
 └── results/
     ├── hasil_*.json                                          # berkas hasil resmi tiap tahap pemodelan dan evaluasi
-    ├── 244311058_Riyan_Zakaria_Zulkarnain_Laporan_Akhir.md   # laporan akhir lengkap dalam format markdown
-    └── 244311058_Riyan_Zakaria_Zulkarnain_Laporan_Akhir.pdf  # laporan akhir lengkap dalam format PDF
+    ├── Laporan_Akhir.md                                      # laporan akhir lengkap dalam format markdown
+    └── Laporan_Akhir.pdf                                     # laporan akhir lengkap dalam format PDF
 ```
 
 <a id="menjalankan-ulang"></a>
