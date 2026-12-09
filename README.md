@@ -2,7 +2,7 @@
 
 Repository proyek Learning Problem mata kuliah Praktisi Data Science. Proyek ini membangun model pembelajaran mesin yang membaca citra satelit hutan tropis Amazon dan menebak 17 label sekaligus pada setiap citra, termasuk aktivitas manusia penyebab deforestasi seperti tebang bakar, penebangan selektif, dan pertambangan, supaya area bermasalah bisa lebih cepat ditemukan dan diperiksa di lapangan.
 
-Susunan README ini mengikuti susunan bab laporan proyek, dari Bab 1 sampai pekerjaan terakhir yang sudah selesai di Bab 6, supaya isi repository mudah diikuti mengikuti alur laporannya.
+Susunan README ini mengikuti susunan bab laporan proyek, dari Bab 1 sampai Bab 7, supaya isi repository mudah diikuti mengikuti alur laporannya.
 
 | Keterangan | Isi |
 | --- | --- |
@@ -16,7 +16,7 @@ Susunan README ini mengikuti susunan bab laporan proyek, dari Bab 1 sampai peker
 | Target | F2 minimal 0,87 pada data uji |
 
 <a id="isi"></a>
-**Isi:** [Bab 1 Pendahuluan](#bab-1-pendahuluan) · [Bab 2 Tinjauan Pustaka dan SDG](#bab-2-tinjauan-pustaka-dan-keterkaitan-sdg) · [Bab 3 Metode](#bab-3-metode) · [Bab 4 Data Understanding](#bab-4-data-understanding) · [Bab 5 Data Preparation](#bab-5-data-preparation) · [Bab 6 Model Design](#bab-6-model-design) · [Demo Model](#demo-model) · [Kemajuan Proyek](#kemajuan-proyek) · [Risiko dan Pertimbangan Etika](#risiko-dan-pertimbangan-etika) · [Struktur Repository](#struktur-repository) · [Menjalankan Ulang](#menjalankan-ulang) · [Referensi](#referensi)
+**Isi:** [Bab 1 Pendahuluan](#bab-1-pendahuluan) · [Bab 2 Tinjauan Pustaka dan SDG](#bab-2-tinjauan-pustaka-dan-keterkaitan-sdg) · [Bab 3 Metode](#bab-3-metode) · [Bab 4 Data Understanding](#bab-4-data-understanding) · [Bab 5 Data Preparation](#bab-5-data-preparation) · [Bab 6 Model Design](#bab-6-model-design) · [Bab 7 Penutup](#bab-7-penutup) · [Demo Model](#demo-model) · [Kemajuan Proyek](#kemajuan-proyek) · [Risiko dan Pertimbangan Etika](#risiko-dan-pertimbangan-etika) · [Struktur Repository](#struktur-repository) · [Menjalankan Ulang](#menjalankan-ulang) · [Referensi](#referensi)
 
 <a id="bab-1-pendahuluan"></a>
 ## Bab 1 Pendahuluan
@@ -104,184 +104,416 @@ Ketiga model sengaja dibandingkan secara berjenjang. Baseline yang sederhana men
 
 ### 4.1 Informasi Dataset
 
-| Keterangan | Isi |
-| --- | --- |
-| Nama | Planet: Understanding the Amazon from Space |
-| Sumber | Kompetisi Kaggle tahun 2017 |
-| Tautan | https://www.kaggle.com/c/planet-understanding-the-amazon-from-space |
-| Citra latih berlabel | 40.479 citra |
-| Citra uji tanpa label | Sekitar 40.668 citra (tidak dipakai pada proyek ini) |
-| Ukuran citra | 256 x 256 piksel, format JPG 3 kanal (tersedia juga format TIF 4 kanal) |
-| Akses | Bergabung ke kompetisi di Kaggle (gratis) |
-| Berkas yang dipakai | train-jpg.tar.7z (629.296.207 byte) dan train_v2.csv (40.479 baris label) |
-| Rata-rata label | 2,87 label per citra (paling sedikit 1, paling banyak 9) |
+Dataset yang digunakan pada penelitian ini adalah Planet: Understanding the Amazon from Space yang diterbitkan melalui kompetisi Kaggle pada tahun 2017. Citra pada dataset ini direkam oleh satelit Planet di wilayah cekungan Amazon pada rentang 1 Januari 2016 sampai 1 Februari 2017. Bagian dataset yang digunakan adalah set latih kompetisi, yang terdiri atas berkas citra train-jpg dan berkas label train\_v2.csv. Set uji resmi kompetisi tidak digunakan karena citra pada bagian itu memang tidak disertai label, sehingga tidak dapat dipakai untuk pembelajaran terawasi. Informasi umum dataset dirangkum pada Tabel 4.1.
 
-Citra berasal dari satelit Planet yang memotret kawasan hutan Amazon pada 2016 sampai awal 2017, dengan resolusi sekitar 3,7 m per piksel. Label pada tiap citra dibaca oleh manusia dari keadaan yang terlihat pada satu citra bertanggal, jadi label menyatakan keadaan dan jejak yang terlihat pada tanggal pemotretan, bukan perubahan hutan dari waktu ke waktu. Konsekuensi dan cara proyek ini menyikapinya dibahas pada bagian Risiko dan Pertimbangan Etika.
+**Tabel 4.1. Informasi dataset**
+
+| **Aspek** | **Isi** |
+| --- | --- |
+| Nama dataset | Planet: Understanding the Amazon from Space |
+| Sumber | Kaggle, kompetisi tahun 2017 |
+| Wilayah dan waktu rekam | Cekungan Amazon, 1 Januari 2016 sampai 1 Februari 2017 |
+| Jumlah baris label | 40.479 baris pada train\_v2.csv |
+| Kolom | image\_name (nama citra) dan tags (daftar label dipisahkan spasi) |
+| Berkas citra | JPG, 256 kali 256 piksel, 3 kanal warna RGB, resolusi 3,7 meter per piksel |
+| Format alternatif | TIF 4 kanal termasuk inframerah dekat, tidak dipakai pada penelitian ini |
+| Jumlah label | 17 label, satu citra dapat memiliki banyak label sekaligus |
+| Ukuran berkas | train-jpg.tar.7z sekitar 629 MB dan train\_v2.csv sekitar 1 MB |
+
+Setiap baris pada berkas label menyatakan satu citra beserta label yang menempel padanya. Dengan demikian data penelitian ini terdiri atas dua bagian yang saling melengkapi: berkas JPG sebagai data masukan dan berkas CSV sebagai jawaban acuan yang dibuat oleh para pelabel manusia melalui platform CrowdFlower.
 
 ### 4.2 Deskripsi Fitur
 
-Fitur pada proyek ini adalah 17 label yang menjadi target prediksi, terbagi menjadi tiga kelompok:
+Fitur target pada dataset ini adalah 17 label yang terbagi menjadi tiga kelompok, yaitu kelompok cuaca, kelompok tutupan dan penggunaan lahan umum, dan kelompok label yang jarang muncul. Deskripsi tiap label beserta jumlah citra yang memilikinya disajikan pada Tabel 4.2. Jumlah dihitung berdasarkan kehadiran per citra, artinya satu citra dihitung satu kali untuk satu label walaupun kata labelnya tertulis lebih dari satu kali pada baris yang sama.
 
-| Kelompok label | Label |
-| --- | --- |
-| Kondisi atmosfer (tepat satu pada tiap citra) | clear, partly_cloudy, haze, cloudy |
-| Tutupan lahan umum | primary, water, habitation, agriculture, cultivation, road |
-| Label langka terkait aktivitas manusia | bare_ground, blooming, blow_down, slash_burn, selective_logging, artisinal_mine, conventional_mine |
+**Tabel 4.2. Deskripsi fitur (label) dan jumlah citra**
 
-| Statistik kunci | Nilai |
-| --- | --- |
-| Label terbanyak | primary, 37.513 citra (92,68 persen) |
-| Label terjarang | blow_down, 98 citra (0,24 persen) |
-| Ketimpangan | Sekitar 383 banding 1 antara label terbanyak dan terjarang |
+| **Label** | **Kelompok** | **Deskripsi** | **Jumlah citra** |
+| --- | --- | --- | --- |
+| clear | Cuaca | Cuaca cerah, citra jernih tanpa tutupan awan | 28.431 |
+| partly\_cloudy | Cuaca | Sebagian wilayah citra tertutup awan | 7.261 |
+| haze | Cuaca | Citra berkabut atau berasap tipis | 2.697 |
+| cloudy | Cuaca | Seluruh citra tertutup awan | 2.089 |
+| primary | Tutupan dan penggunaan lahan umum | Hutan primer atau hutan yang masih utuh | 37.513 |
+| water | Tutupan dan penggunaan lahan umum | Badan air seperti sungai atau danau | 7.411 |
+| habitation | Tutupan dan penggunaan lahan umum | Permukiman atau bangunan tempat tinggal | 3.660 |
+| agriculture | Tutupan dan penggunaan lahan umum | Lahan pertanian atau perkebunan skala besar | 12.315 |
+| cultivation | Tutupan dan penggunaan lahan umum | Lahan budidaya atau pengolahan lahan skala kecil | 4.477 |
+| road | Tutupan dan penggunaan lahan umum | Jalan di dalam wilayah citra | 8.071 |
+| bare\_ground | Jarang muncul | Tanah terbuka tanpa tutupan vegetasi | 862 |
+| blooming | Jarang muncul | Tumbuhan berbunga musiman, gejala alam | 332 |
+| blow\_down | Jarang muncul | Pohon tumbang karena angin, gejala alam | 98 |
+| slash\_burn | Jarang muncul | Lahan bekas tebang bakar oleh manusia | 209 |
+| selective\_logging | Jarang muncul | Penebangan selektif | 340 |
+| artisinal\_mine | Jarang muncul | Pertambangan rakyat skala kecil | 339 |
+| conventional\_mine | Jarang muncul | Pertambangan konvensional atau industri | 100 |
 
-Dataset ini kami pakai karena labelnya memang dirancang untuk membaca isi hutan dari citra satelit, dan persoalannya nyata: satu citra bisa berisi hutan primer, sungai, dan lahan garapan sekaligus, jadi tugasnya multi-label dan bukan klasifikasi satu label biasa. Tantangan utamanya juga terlihat sejak awal dari angka di atas, yaitu ketimpangan label yang ekstrem, dan tantangan itulah yang menentukan pilihan metrik serta rancangan model kami.
+Tidak ada satu label pun yang bernama deforestasi pada dataset ini. Kedudukan deforestasi dibaca dari empat label aktivitas manusia yang menjadi penyebabnya, yaitu slash\_burn, selective\_logging, artisinal\_mine, dan conventional\_mine, dengan label pendukung seperti bare\_ground, agriculture, cultivation, dan road. Dua label, yaitu blooming dan blow\_down, adalah gejala alam dan tidak diperlakukan sebagai aktivitas perusakan.
 
 ### 4.3 Analisis Kondisi Data
 
-Seluruh 40.479 citra dibuka dan diperiksa satu per satu. Hasilnya: tidak ada citra rusak, tidak ada berkas yang hilang, dan tidak ada duplikat. Ditemukan 73 baris yang token labelnya tertulis dua kali pada berkas label mentah, sehingga penghitungan label memakai kehadiran label per citra, bukan jumlah token. Pemeriksaan aturan label cuaca menemukan satu baris tanpa label cuaca sama sekali, dan tidak ada baris dengan label cuaca lebih dari satu. Masalah terbesar data ini bukan kerusakan, melainkan ketimpangan label 383 banding 1 seperti pada subbab sebelumnya.
+Pemeriksaan kondisi data mencakup lima hal, yaitu nilai hilang, duplikat, outlier, ketidakseimbangan, dan noise. Dari sisi nilai hilang, tidak ditemukan nilai kosong pada kedua kolom berkas label dan tidak ada berkas citra yang hilang dari disk, sehingga jumlah nama pada berkas label dan jumlah berkas citra sama persis. Satu satunya kekurangan bersifat label, yaitu satu baris bernama train\_24448 yang tidak memiliki label cuaca.
+
+Dari sisi duplikat, tidak ditemukan nama citra yang ganda. Ditemukan 73 baris yang token labelnya tertulis ganda di dalam satu baris tags, misalnya kata cultivation tertulis dua kali. Keadaan ini bukan duplikat data, melainkan cara penulisan, dan diatasi dengan menghitung label berdasarkan kehadiran per citra seperti yang dilakukan pada Tabel 4.2.
+
+Pemeriksaan outlier pada data citra tidak dilakukan dengan cara yang sama seperti pada data tabel, karena tidak ada nilai numerik tunggal yang dapat menyimpang. Pemeriksaan yang relevan adalah sebaran jumlah label per citra dan integritas berkas citra. Jumlah label per citra berkisar dari 1 sampai 9 dengan rata rata 2,87 label, dan tidak ada citra yang tidak memiliki label sama sekali. Pemeriksaan integritas yang membuka seluruh citra satu per satu menemukan nol citra rusak, sebagaimana dilaporkan pada Bab 5.
+
+Ketidakseimbangan label pada dataset ini sangat ekstrem. Label terbanyak adalah primary yang muncul pada 37.513 citra atau 92,68 persen dari seluruh citra, sedangkan label terjarang adalah blow\_down yang hanya muncul pada 98 citra atau 0,24 persen. Rasio keduanya sekitar 383 banding 1. Keempat label inti aktivitas manusia juga termasuk langka, semuanya di bawah 1 persen. Ketidakseimbangan ini berakibat langsung pada pilihan metrik dan metode pembagian data yang dijelaskan pada Bab 5.
+
+Dari sisi noise, label dataset ini dibuat secara crowdsourcing oleh banyak pelabel manusia, sehingga sebagian label bersifat ambigu dan dapat keliru, terutama untuk pola yang halus seperti selective\_logging. Noise label ini diakui sebagai risiko kualitas data pada penelitian ini. Penanganannya bukan menghapus data secara sembarangan, melainkan melaporkan hasil model per label dan melakukan analisis kesalahan pada tahap evaluasi, di samping membatasi klaim penelitian pada keadaan dan jejak yang terlihat pada citra satu waktu.
 
 ### 4.4 Eksplorasi Data dan Insight
 
-Eksplorasi dikerjakan pada notebook 01 dan diringkas menjadi beberapa temuan yang memengaruhi pemodelan:
+Eksplorasi data dilakukan pada notebook 01\_learning\_problem\_eda dengan empat visualisasi. Visualisasi pertama adalah distribusi 17 label, yang memperlihatkan ketidakseimbangan ekstrem sebagaimana dibahas pada subbab 4.3. Insight utamanya adalah akurasi tidak layak menjadi ukuran utama keberhasilan model, karena model yang selalu menebak label umum akan tampak berhasil padahal gagal pada label langka yang justru penting. Karena itu penelitian ini memakai F2-score dan recall per label sebagai ukuran.
 
-- Label cultivation muncul pada 11,1 persen seluruh citra, tetapi pada citra berlabel agriculture kemunculannya naik menjadi 27,4 persen. Kedua label ini memang berkaitan, yaitu garapan di dalam kawasan pertanian.
-- Label water muncul pada 18,3 persen seluruh citra, tetapi pada citra berlabel artisinal_mine kemunculannya 88,2 persen. Tambang rakyat pada data ini hampir selalu berada di dekat air, sesuai cara kerjanya yang memakai air sungai.
-- Dari 862 citra berlabel bare_ground, hanya 70 yang juga memuat label inti aktivitas manusia dan 206 yang memuat water; 627 sisanya tidak memuat keduanya. Jadi bare_ground sebagian besar adalah lahan terbuka biasa, dan pada proyek ini ia diperlakukan sebagai label pendukung, bukan bukti deforestasi.
-- Label cuaca selalu tepat satu pada tiap citra sesudah pembersihan, dan rata-rata citra memuat 2,87 label.
+Visualisasi kedua adalah sebaran jumlah label per citra. Rata rata 2,87 label per citra dan maksimum 9 label membuktikan bahwa tugas ini benar benar klasifikasi multi-label, sebab satu potret dapat berisi hutan, sungai, dan jalan sekaligus. Keluaran model karenanya berbentuk 17 keputusan ya atau tidak, bukan pemilihan satu kelas.
+
+Visualisasi ketiga adalah ko-okurensi label cuaca. Pada data yang bersih setiap citra memiliki tepat satu label cuaca, dengan clear mendominasi sebanyak 28.431 citra dan cloudy paling sedikit sebanyak 2.089 citra. Dominasi cuaca cerah menguntungkan karena isi lahan terlihat jelas, tetapi model tetap harus menghadapi citra berawan dan berkabut yang lebih sulit dibaca.
+
+Visualisasi keempat adalah contoh citra untuk label label penting. Dari pengamatan contoh citra, pola slash\_burn dan pertambangan relatif mudah dikenali mata karena bekas bakar yang gelap serta galian dan kolam tambang tampak kontras terhadap hutan hijau. Sebaliknya pola selective\_logging jauh lebih halus karena hutan masih tampak utuh dari atas. Perbedaan tingkat kesulitan ini menjadi dasar perkiraan bahwa selective\_logging akan menjadi label tersulit bagi model, dan menjadi alasan tambahan mengapa hasil evaluasi harus dilaporkan per label di samping angka global.
 
 <a id="bab-5-data-preparation"></a>
 ## Bab 5 Data Preparation
 
 ### 5.1 Data Cleaning
 
-Pembersihan berjalan mengikuti aturan yang ditetapkan sebelum data disentuh: citra rusak atau hilang dibuang, baris duplikat menurut nama citra mempertahankan yang pertama, baris dengan label cloudy diturunkan menjadi hanya label cuaca, baris dengan lebih dari satu label cuaca dibuang, dan baris tanpa label cuaca dibuang. Hasil akhirnya, hanya 1 baris yang dibuang, yaitu train_24448 yang tidak mempunyai label cuaca, sehingga data bersih berjumlah 40.478 citra. Setiap tindakan pembersihan tercatat pada berkas cleaning_log.json.
+Data cleaning dijalankan oleh skrip persiapan data dengan mengikuti aturan resmi dataset. Langkahnya terdiri atas pemeriksaan integritas citra dan empat kebijakan label. Pemeriksaan integritas membuka setiap citra dengan Pillow dalam dua tahap, yaitu verify untuk memeriksa struktur berkas dan load untuk membuktikan data piksel terbaca tuntas, dan berjalan paralel karena jumlah citra mencapai 40.479 berkas. Empat kebijakan labelnya adalah: citra rusak atau berkasnya hilang dibuang; citra dengan label cuaca lebih dari satu dibuang karena anotasinya ambigu; citra tanpa label cuaca dibuang karena berada di luar skema dataset; dan citra cloudy yang membawa label lain dipangkas menjadi cloudy saja, karena awan menutup seluruh lahan sehingga label lahannya tidak dapat dipercaya, sedangkan citranya tetap merupakan contoh cuaca cloudy yang sah.
+
+Hasil cleaning pada data asli ternyata sangat kecil dampaknya, sebagaimana dirangkum pada Tabel 5.1. Hanya satu baris yang dibuang, yaitu train\_24448 yang tidak memiliki label cuaca, sehingga data bersih berjumlah 40.478 citra. Hasil nol pada kategori lain adalah temuan tersendiri, yaitu berkas dataset yang terunduh utuh dan tidak ada citra yang rusak. Seluruh tindakan cleaning dicatat pada berkas cleaning\_log.json sehingga setiap angka pada bab ini dapat ditelusuri kembali.
+
+**Tabel 5.1. Hasil data cleaning**
+
+| **Kategori pemeriksaan** | **Jumlah** | **Keterangan** |
+| --- | --- | --- |
+| Baris awal | 40.479 | Seluruh baris pada train\_v2.csv |
+| Duplikat image\_name dibuang | 0 | Tidak ditemukan nama ganda |
+| File tidak ada di disk | 0 | Semua nama pada CSV memiliki berkas JPG |
+| Citra rusak | 0 | Seluruh citra terbaca tuntas oleh Pillow |
+| Cloudy, label lain dihapus | 0 | Tidak ada citra cloudy yang membawa label lain |
+| Dibuang, label cuaca ganda | 0 | Tidak ada citra dengan dua label cuaca |
+| Dibuang, tanpa label cuaca | 1 | train\_24448 |
+| Total data bersih | 40.478 | Siap untuk feature engineering dan splitting |
 
 ### 5.2 Feature Engineering
 
-Untuk dua model pertama, tiap citra diubah menjadi 9 angka fitur warna dan tekstur: rata-rata kanal merah, hijau, dan biru; simpangan baku ketiga kanal; kecerahan; kontras; dan rasio hijau. Fitur ini dipilih karena tutupan lahan pada citra satelit pertama-tama berbeda pada warna dan kekasaran teksturnya, dan 9 angka ini cukup ringan untuk dilatih berulang kali pada puluhan ribu citra. Keterbatasannya disadari sejak awal: pola halus seperti bekas bakar dan celah tebangan menyusut hilang pada ringkasan ini, dan keterbatasan itulah yang nanti dijawab model deep learning yang membaca piksel langsung.
+Feature engineering pada penelitian ini menyiapkan dua bentuk fitur. Bentuk pertama adalah encoding label menjadi matriks biner, yaitu tabel angka dengan satu baris untuk satu citra dan satu kolom untuk satu label mengikuti urutan label baku, bernilai satu bila label itu ada pada citra dan nol bila tidak ada. Matriks ini berukuran 40.478 baris dan 17 kolom, dan merupakan bentuk target yang akan dipelajari model. Bentuk kedua adalah fitur warna dan tekstur yang dihitung dari citra, meliputi rata rata dan sebaran tiap kanal warna, kecerahan, kontras, dan rasio piksel dengan kanal hijau dominan.
+
+Fitur warna dan tekstur diperlukan karena dua model pertama, yaitu Logistic Regression sebagai baseline dan Random Forest atau XGBoost sebagai model advanced, tidak dapat membaca piksel mentah dengan baik. Angka ringkasan tersebut menerjemahkan isi citra menjadi besaran yang bermakna: hutan sehat cenderung hijau dan bertekstur kasar, sedangkan lahan terbuka cenderung cerah dan rata. Pada notebook 02\_data\_preparation fitur ini dicontohkan perhitungannya pada 100 citra data latih, sedangkan ekstraksi penuh untuk seluruh data latih dilakukan pada tahap pemodelan. Model deep learning tidak memakai fitur ini karena ia belajar langsung dari piksel.
 
 ### 5.3 Transformasi Data
 
-Label pada berkas mentah berbentuk rangkaian kata yang dipisah spasi, dan diubah menjadi vektor biner 17 dimensi (multi-hot) sesuai urutan label tetap proyek. Untuk Logistic Regression, fitur dinormalisasi dengan StandardScaler yang di-fit hanya pada data latih, lalu dipakai mengubah data validasi dan uji, supaya tidak ada informasi dari luar data latih yang bocor ke pelatihan. Random Forest memakai fitur apa adanya karena model pohon tidak membutuhkan penskalaan. Transformasi citra untuk model deep learning (pengubahan ukuran ke 224 x 224, normalisasi ImageNet, dan augmentasi) dirinci pada subbab 6.3.3.
+Transformasi data pada penelitian ini diputuskan sebagai berikut. Encoding sudah dilakukan sebagai matriks biner multi-label pada subbab 5.2, dan bentuk inilah encoding yang benar untuk tugas multi-label. Scaling atau penskalaan diterapkan pada nilai piksel, yaitu nilai 0 sampai 255 diubah menjadi 0 sampai 1 pada saat citra dibaca oleh model, sedangkan untuk fitur warna dan tekstur, penskalaan dilakukan dengan scaler yang di-fit hanya pada data training, sesuai kaidah agar tidak ada informasi dari data validasi dan data uji yang bocor ke pelatihan.
+
+Tokenisasi tidak berlaku pada penelitian ini karena datanya berupa citra, bukan teks. Satu satunya data berbentuk teks adalah nama citra dan kata label, yang sudah ditangani melalui encoding. Augmentasi citra, seperti membalik horizontal, memutar, dan memotong acak, tidak dilakukan pada tahap persiapan. Bila digunakan, augmentasi hanya diterapkan pada data training saat pelatihan deep learning, dan tidak pernah pada data validasi dan data uji, supaya data penilaian tetap asli.
 
 ### 5.4 Splitting Data
 
-Data bersih dibagi menjadi data latih 28.335 citra (70 persen), data validasi 6.071 citra (15 persen), dan data uji 6.072 citra (15 persen), dengan seed 42. Pembagian memakai stratifikasi iteratif untuk data multi-label, dilengkapi penyeimbangan dengan penukaran, dan hasilnya terverifikasi: proporsi tiap label pada ketiga bagian hampir sama (penyimpangan terbesar 0,0014) dan ketiganya saling lepas tanpa irisan. Data uji disimpan dan tidak pernah disentuh sampai evaluasi akhir.
+Data bersih dibagi menjadi tiga bagian, yaitu data latih sebesar 70 persen, data validasi sebesar 15 persen, dan data uji sebesar 15 persen. Pembagiannya tidak dilakukan secara acak murni, melainkan memakai iterative stratification dengan seed tetap 42. Pada metode ini contoh dari label paling langka ditempatkan lebih dulu, lalu proporsi setiap label di tiap bagian dijaga sedekat mungkin dengan proporsi keseluruhan, dan hasilnya dirapikan lagi dengan penyeimbangan melalui penukaran posisi sampel antar bagian tanpa mengubah ukuran tiap bagian. Pembagiannya berjalan dua tahap: pertama 70 persen untuk data latih dan 30 persen sisa, lalu sisa itu dibagi dua sama besar menjadi validasi dan uji.
+
+Alasan pemakaian stratifikasi adalah kelangkaan label. Dengan hanya 98 contoh, blow\_down dapat kosong pada data uji bila pembagiannya acak, sehingga label itu tidak dapat dinilai sama sekali. Keberhasilan pembagian ini terukur dari deviasi proporsi label maksimum, yaitu selisih proporsi label terbesar antara satu bagian dan keseluruhan data, yang nilainya hanya 0,001367. Jumlah sampel tiap bagian beserta jumlah label inti aktivitas manusia pada tiap bagian disajikan pada Tabel 5.2. Data uji tidak digunakan untuk penyetelan apa pun dan disimpan untuk penilaian akhir.
+
+**Tabel 5.2. Jumlah sampel dan label inti pada tiap bagian data**
+
+| **Bagian** | **Jumlah citra** | **slash\_burn** | **selective\_logging** | **artisinal\_mine** | **conventional\_mine** | **blow\_down** |
+| --- | --- | --- | --- | --- | --- | --- |
+| Latih | 28.335 | 146 | 238 | 237 | 70 | 69 |
+| Validasi | 6.071 | 32 | 51 | 51 | 15 | 14 |
+| Uji | 6.072 | 31 | 51 | 51 | 15 | 15 |
+
+Metode stratifikasi ini ditulis sendiri sebagai pengganti karena pustaka skmultilearn tidak tersedia pada lingkungan pengerjaan. Prinsipnya sama dengan metode aslinya dan keterbatasan ini dicatat secara terbuka pada berkas log persiapan data.
 
 ### 5.5 Data Balancing
 
-Penyeimbangan tidak dilakukan dengan menambah atau mengurangi citra, karena menggandakan citra langka berisiko membuat model menghafal contoh yang sama. Ketimpangan ditangani pada sisi model dan metrik: pembobotan kelas pada kedua model machine learning, metrik F2 yang menekankan recall, dan penyetelan threshold per label yang disiapkan untuk model deep learning. Bila penyeimbangan data suatu saat dilakukan, ia hanya boleh diterapkan pada data latih.
+Keputusan pada penelitian ini adalah tidak melakukan penyeimbangan data, baik oversampling maupun undersampling, pada tahap persiapan. Pertimbangannya ada dua. Pertama, penyeimbangan pada tahap ini akan mengubah distribusi asli yang menjadi dasar evaluasi, sehingga angka hasil model tidak lagi menggambarkan keadaan data yang sebenarnya. Kedua, menggandakan contoh label langka tidak menambah informasi baru, karena contoh blow\_down tetap berasal dari 98 citra yang sama.
 
-### 5.6 Ringkasan Apa, Mengapa, Bagaimana
+Ketidakseimbangan ditangani pada tahap pemodelan dengan cara yang tidak mengubah data penilaian, yaitu memakai metrik F2-score yang memprioritaskan recall, pembobotan kelas pada fungsi loss, dan threshold per label yang disetel pada data validasi. Apabila pada perkembangan berikutnya penyeimbangan diputuskan perlu, penyeimbangan hanya diterapkan pada data training, dan tidak pada data validasi dan data uji, sesuai kaidah yang berlaku.
 
-| Langkah | Apa | Mengapa | Bagaimana |
+### 5.6 Ringkasan Apa Mengapa Bagaimana
+
+Seluruh langkah persiapan data pada penelitian ini dirangkum pada Tabel 5.3 dalam bentuk apa yang dilakukan, mengapa dilakukan, dan bagaimana cara melakukannya. Ringkasan ini sekaligus menjadi pernyataan bahwa setiap langkah preprocessing pada penelitian ini memiliki alasan tertulis.
+
+**Tabel 5.3. Ringkasan apa mengapa bagaimana persiapan data**
+
+| **Langkah** | **Apa** | **Mengapa** | **Bagaimana** |
 | --- | --- | --- | --- |
-| Pembersihan | Membuang baris yang melanggar aturan label | Aturan label cuaca adalah bagian dari definisi data | Aturan tertulis dijalankan oleh skrip dan dicatat pada log pembersihan |
-| Rekayasa fitur | Mengubah citra menjadi 9 fitur warna dan tekstur | Dua model pertama membutuhkan masukan angka yang ringkas | Statistik kanal dan tekstur dihitung dari piksel tiap citra |
-| Transformasi | Multi-hot untuk label, penskalaan untuk model linear | Format label mentah tidak bisa dipakai model, dan skala fitur mengganggu model linear | Vektor biner 17 dimensi; scaler di-fit hanya pada data latih |
-| Pembagian | Latih, validasi, dan uji 70/15/15 | Perlu data terpisah untuk penyetelan dan untuk penilaian akhir yang jujur | Stratifikasi iteratif multi-label dengan seed 42 |
-| Penyeimbangan | Tanpa penambahan citra | Menghindari hafalan dari penggandaan contoh langka | Pembobotan kelas dan metrik F2 pada sisi model |
+| Cek integritas citra | Semua citra dibuka dan dibaca pikselnya | Berkas rusak menghentikan pelatihan di tengah jalan | Pillow verify lalu load, berjalan paralel, hasil nol rusak |
+| Cleaning label | Empat kebijakan aturan dataset diterapkan | Menghapus anotasi ambigu dan di luar skema | Rusak dan hilang dibuang, cuaca ganda dibuang, tanpa cuaca dibuang, cloudy dipangkas |
+| Encoding label | Tags menjadi matriks biner 17 kolom | Model bekerja dengan angka dan multi-label butuh banyak kolom | Satu berarti label hadir, mengikuti urutan label baku |
+| Fitur warna tekstur | Angka ringkasan warna dan permukaan citra | Model klasik tidak membaca piksel mentah | Rata rata dan sebaran kanal, kecerahan, kontras, rasio hijau |
+| Scaling | Piksel 0 sampai 255 menjadi 0 sampai 1 | Nilai besar memperlambat dan mengacaukan pelatihan | Pembagian 255 saat citra dibaca; scaler fitur di-fit hanya di data latih |
+| Augmentasi | Tidak dilakukan pada persiapan | Data penilaian harus tetap asli | Nanti hanya pada data training saat pelatihan deep learning |
+| Splitting | Latih 70, validasi 15, uji 15 persen | Penilaian akhir harus jujur dan label langka terwakili | Iterative stratification, seed 42, deviasi maksimum 0,001367 |
+| Balancing | Tidak dilakukan pada persiapan | Distribusi asli adalah dasar evaluasi yang sah | Ditangani lewat F2, bobot kelas, dan threshold; bila dilakukan hanya di data training |
+
+Dengan selesainya Bab 4 dan Bab 5 ini, data penelitian berada dalam keadaan bersih, terverifikasi, dan terbagi dengan benar tanpa kebocoran informasi. Data latih siap dipakai untuk pelatihan model baseline pada tahap berikutnya, data validasi siap untuk penyetelan, dan data uji tersimpan utuh untuk penilaian akhir.
 
 <a id="bab-6-model-design"></a>
 ## Bab 6 Model Design
 
-Semua skor pada bab ini dihitung pada data validasi (6.071 citra) dengan threshold 0,5, kecuali dinyatakan lain. Data uji tidak dipakai pada satu pun pekerjaan di bab ini.
-
 ### 6.1 Model Baseline: Logistic Regression
 
-**Yang dikerjakan.** Model pertama adalah Logistic Regression dengan pola one-vs-rest, yaitu 17 pengklasifikasi biner yang masing-masing menjawab ada atau tidaknya satu label dari kombinasi linear 9 fitur, diubah menjadi peluang dengan fungsi sigmoid. Model ini dipilih sebagai baseline karena ia model terlatih paling sederhana yang wajar, cepat dilatih, dan perilakunya mudah dijelaskan dari koefisiennya. Hypothesis space-nya adalah semua fungsi sigmoid dari kombinasi linear fitur, sehingga batas keputusannya selalu lurus; inductive bias-nya adalah asumsi hubungan yang linear dan monoton antara fitur dan peluang label, yang membuatnya stabil tetapi berisiko underfitting pada pola melengkung. Pelatihan memakai hyperparameter C = 1,0, class_weight balanced, solver lbfgs, dan max_iter 1000, dengan fitur yang sudah diskalakan. Waktu latih tercatat 7,16 detik.
+#### 6.1.1 Pilihan model dan teori
 
-**Hasilnya.** Skor F2 micro 0,6954 (F2 macro 0,4539, recall micro 0,8213). Pola per labelnya khas model yang berani menebak: recall label langka penyebab deforestasi tinggi (conventional_mine 0,9333, artisinal_mine 0,9020, selective_logging 0,7255, slash_burn 0,7188, blow_down 0,7143), tetapi F2 label yang sama sangat rendah (blow_down 0,0206, slash_burn 0,0591, selective_logging 0,0706, conventional_mine 0,0860), artinya banyak tebakan positifnya meleset dan precision jeblok. Label umum dikerjakan dengan baik (clear 0,9094, primary 0,9027). Angka 0,6954 ini menjadi tolok ukur awal proyek: model berikutnya harus melampauinya agar dapat disebut lebih baik.
+Model pertama yang dilatih pada penelitian ini adalah Logistic Regression sebagai baseline. Untuk setiap label, model ini menghitung kombinasi linear dari fitur masukan, kemudian mengubahnya menjadi peluang antara 0 dan 1 dengan fungsi sigmoid. Label dinyatakan ada pada suatu citra bila peluangnya mencapai threshold 0,5. Karena tugas penelitian ini adalah klasifikasi multi-label dengan 17 label, model dilatih dengan pola one-vs-rest, yaitu 17 model biner yang berdiri sendiri dan digabungkan oleh MultiOutputClassifier, masing masing menjawab ada atau tidaknya satu label.
+
+Logistic Regression dipilih sebagai baseline karena tiga sifatnya. Pertama, ia adalah model terlatih paling sederhana yang wajar untuk klasifikasi, sehingga model yang lebih rumit sesudahnya memiliki tolok ukur yang jelas. Kedua, ia cepat dilatih pada data latih yang berjumlah 28.335 contoh, sehingga seluruh pipa kerja dapat diperiksa ujung ke ujung dalam waktu singkat. Ketiga, perilakunya mudah dijelaskan karena arah dan besar pengaruh tiap fitur terhadap peluang label dapat dibaca dari koefisiennya.
+
+#### 6.1.2 Alasan pemilihan, hypothesis space, dan inductive bias
+
+Pemilihan model ini didasarkan pada karakteristik data penelitian. Fitur masukannya numerik dan sedikit, yaitu 9 fitur warna dan tekstur hasil ekstraksi, dan model linear memang dirancang untuk masukan numerik seperti itu. Tugasnya multi-label dengan rata rata 2,87 label per citra, sehingga diperlukan 17 keputusan biner yang dipenuhi langsung oleh pola one-vs-rest. Labelnya sangat tidak seimbang dengan rasio sekitar 383 banding 1, sehingga dipakai class\_weight balanced yang memberi bobot lebih besar pada kelas positif yang langka di tiap masalah biner. Fitur juga diskalakan dengan StandardScaler yang di-fit hanya pada data training, agar fitur berskala besar tidak mendominasi perhitungan.
+
+Hypothesis space Logistic Regression adalah himpunan semua fungsi berbentuk sigmoid dari kombinasi linear fitur. Batas keputusan yang dihasilkannya selalu berupa garis lurus atau bidang datar di ruang fitur. Inductive bias model ini adalah asumsi bahwa hubungan antara fitur dan log-odds label bersifat linear dan monoton: bila nilai suatu fitur naik, peluang label berubah searah secara konsisten di seluruh rentang nilai. Bias yang kuat ini membuat model berisiko underfitting pada pola yang melengkung atau merupakan hasil interaksi antar fitur, misalnya label tambang yang baru muncul bila kecerahan tinggi dan rasio hijau rendah terjadi sekaligus. Sebagai gantinya variansnya rendah, sehingga hasil latihnya stabil.
+
+#### 6.1.3 Pelatihan dan hyperparameter
+
+Pelatihan dilakukan pada data latih sebanyak 28.335 citra dengan fitur yang sudah diskalakan. Hyperparameter yang digunakan adalah nilai baku yang wajar untuk baseline dan dicatat pada Tabel 6.1. Waktu latih yang tercatat adalah 7,16 detik. Sesudah dilatih, model dinilai pada data validasi sebanyak 6.071 citra yang tidak pernah dipakai selama pelatihan.
+
+**Tabel 6.1. Hyperparameter model baseline**
+
+| **Hyperparameter** | **Nilai** | **Keterangan** |
+| --- | --- | --- |
+| C | 1,0 | Kekuatan regularisasi, nilai baku |
+| max\_iter | 1000 | Batas iterasi solver agar konvergen |
+| class\_weight | balanced | Bobot kelas mengikuti kebalikan frekuensi kelas |
+| solver | lbfgs | Algoritma optimasi nilai baku scikit-learn |
+| threshold | 0,5 | Tetap, sesuai protokol tahap ini |
+| scaler | StandardScaler | Di-fit hanya pada data training |
+
+#### 6.1.4 Hasil pada validation set
+
+Hasil baseline pada data validasi adalah F2 micro sebesar 0,6954, F2 macro sebesar 0,4539, dan recall micro sebesar 0,8213. Angka F2 micro ini menjadi tolok ukur awal proyek: model berikutnya harus melampauinya agar dapat disebut lebih baik. Hasil per label dirangkum bersama hasil model advanced pada Tabel 6.3 di subbab 6.2.3.
+
+#### 6.1.5 Pembahasan hasil baseline
+
+Pola hasil per label menunjukkan dua hal. Pada label yang umum dan berpola warna jelas, seperti clear dan primary, baseline sudah bekerja baik dengan F2 di atas 0,90. Pada label langka, pengaruh class\_weight balanced terlihat jelas: recall label inti aktivitas manusia tinggi, yaitu artisinal\_mine 0,9020, conventional\_mine 0,9333, selective\_logging 0,7255, slash\_burn 0,7188, dan blow\_down 0,7143, tetapi F2-nya rendah karena presisinya kecil, artinya model banyak menebak label langka pada citra yang sebenarnya tidak memilikinya. Dengan kata lain baseline berani menangkap label langka tetapi kurang tepat. Keadaan ini wajar untuk 9 fitur ringkasan: perbedaan kasar seperti lahan terbuka lawan hutan tertangkap, sedangkan pola halus sulit dipisahkan hanya dari ringkasan warna.
 
 ### 6.2 Model Advanced: Random Forest
 
-**Yang dikerjakan.** Model kedua adalah Random Forest dengan pola one-vs-rest yang sama. Tiap pohon dilatih pada sampel bootstrap data latih dan pada tiap pemisahan hanya mempertimbangkan sebagian fitur, lalu keputusan diambil dari rata-rata peluang seluruh pohon. Model ini dipilih karena mampu menangkap hubungan non-linear dan interaksi antar fitur yang tidak bisa diwakili garis lurus baseline, misalnya label tambang yang berkaitan dengan gabungan kecerahan tinggi dan rasio hijau rendah sekaligus. Parameter awalnya: 200 pohon per label (total 3.400 pohon), kedalaman bebas, min_samples_leaf 1, dan class_weight balanced_subsample. Waktu latih tercatat 330,75 detik.
+#### 6.2.1 Pilihan model, teori, keunggulan, dan kelemahan
 
-**Hasilnya.** Skor F2 micro naik menjadi 0,7758, lebih tinggi 0,0804 dari baseline (F2 macro 0,3560, recall micro 0,7544). Pada label umum model ini sangat kuat (primary 0,9841, clear 0,9490). Kelemahannya tajam dan menjadi temuan utama tahap ini: pada threshold 0,5 ada lima label yang skor F2-nya 0 karena tidak pernah terprediksi sama sekali, yaitu blooming, blow_down, conventional_mine, selective_logging, dan slash_burn. Sebabnya, peluang dari hutan adalah rata-rata suara pohon, dan untuk kelas yang sangat langka rata-rata itu hampir tidak pernah melewati 0,5. Recall artisinal_mine juga anjlok menjadi 0,2941, dan cultivation (0,1320) serta habitation (0,1317) lemah. Jadi model advanced lebih baik secara keseluruhan, tetapi justru kalah dari baseline pada label langka yang paling penting bagi proyek ini.
+Model kedua yang dilatih adalah Random Forest sebagai model advanced. Model ini merupakan gabungan dari banyak pohon keputusan, yang masing masing dilatih pada sampel bootstrap dari data latih dan pada tiap pemisahan hanya mempertimbangkan sebagian fitur yang dipilih secara acak. Keputusan akhir diambil dari rata rata peluang seluruh pohon. Seperti baseline, model ini dilatih dengan pola one-vs-rest untuk 17 label.
 
-Perbandingan lengkap per label pada data validasi, sebelum tuning:
+Keunggulan Random Forest adalah kemampuannya menangkap hubungan non-linear dan interaksi antar fitur yang tidak dapat diwakili garis lurus, ketahanannya terhadap fitur yang berisik karena keputusan diambil oleh banyak pohon, tidak menuntut scaling fitur, dan tersedianya ukuran kepentingan fitur. Kelemahannya adalah waktu latih dan ukuran model yang jauh lebih besar daripada Logistic Regression, peluang keluaran yang berupa proporsi suara pohon sehingga kurang terkalibrasi, dan ketidakmampuannya mengekstrapolasi di luar rentang nilai fitur yang pernah dilihat saat pelatihan.
 
-| Label | Jumlah positif | F2 baseline | Recall baseline | F2 advanced | Recall advanced |
+#### 6.2.2 Hypothesis space dan inductive bias
+
+Hypothesis space Random Forest adalah himpunan fungsi yang dibentuk oleh gabungan banyak pohon keputusan: ruang fitur dipotong potong oleh ambang ambang pada fitur, tiap potongan diberi nilai peluang, dan hasil akhir adalah rata rata dari ratusan pohon. Bentuk fungsi yang dapat diwakili jauh lebih kaya daripada bidang datar baseline, termasuk batas keputusan yang melengkung dan berbelok mengikuti data. Inductive bias model ini adalah asumsi bahwa contoh yang jatuh pada wilayah ruang fitur yang sama cenderung memiliki label yang sama, dan bahwa keputusan yang baik dapat dibangun dari ambang ambang sederhana pada fitur tunggal yang digabungkan banyak kali. Biasnya jauh lebih lemah daripada Logistic Regression, sehingga model lebih fleksibel, sedangkan variansnya dikendalikan oleh rata rata banyak pohon.
+
+Pemilihan model ini juga didasarkan pada karakteristik data. Hubungan fitur dan label pada data penelitian diduga kuat non-linear: label tambang berkaitan dengan gabungan kecerahan tinggi dan rasio hijau rendah sekaligus, bukan dengan satu fitur yang bergerak searah, dan label cuaca berkaitan dengan kecerahan dan kontras secara bersamaan. Karena jumlah fitur hanya 9 dan jumlah contoh 28.335, Random Forest dapat dilatih dengan biaya yang masih ringan, sementara sifat non-linearnya tepat untuk menguji kelemahan inductive bias baseline.
+
+#### 6.2.3 Pelatihan dengan parameter awal, hasil, dan perbandingan awal
+
+Random Forest dilatih dengan parameter awal sebagaimana dicatat pada Tabel 6.2, tanpa penyetelan, dengan class\_weight balanced\_subsample untuk menangani ketidakseimbangan di dalam tiap sampel bootstrap. Waktu latih yang tercatat adalah 330,75 detik. Hasilnya pada data validasi adalah F2 micro sebesar 0,7758, F2 macro sebesar 0,3560, dan recall micro sebesar 0,7544.
+
+**Tabel 6.2. Parameter awal model advanced**
+
+| **Parameter** | **Nilai** | **Keterangan** |
+| --- | --- | --- |
+| n\_estimators | 200 | Jumlah pohon pada tiap label |
+| random\_state | 42 | Seed tetap agar hasil dapat diulang persis |
+| class\_weight | balanced\_subsample | Bobot kelas seimbang di tiap sampel bootstrap |
+| max\_depth | Tidak dibatasi | Pohon tumbuh sampai daun murni atau batas sampel |
+| min\_samples\_leaf | 1 | Nilai baku |
+| threshold | 0,5 | Tetap, sesuai protokol tahap ini |
+
+Perbandingan awal kedua model pada data validasi dirangkum pada Tabel 6.3. Secara global model advanced lebih baik: F2 micro naik dari 0,6954 menjadi 0,7758, selisih 0,0804 poin. Kenaikan itu terutama datang dari label umum, misalnya primary naik dari 0,9027 menjadi 0,9841 dan clear dari 0,9094 menjadi 0,9490.
+
+**Tabel 6.3. Perbandingan hasil baseline dan advanced per label pada validation set**
+
+| **Label** | **Positif validasi** | **Baseline F2** | **Baseline recall** | **Advanced F2** | **Advanced recall** |
 | --- | --- | --- | --- | --- | --- |
-| agriculture | 1.847 | 0,7134 | 0,7282 | 0,7194 | 0,7125 |
-| artisinal_mine | 51 | 0,2659 | 0,9020 | 0,3319 | 0,2941 |
-| bare_ground | 130 | 0,2703 | 0,7615 | 0,0379 | 0,0308 |
+| agriculture | 1847 | 0,7134 | 0,7282 | 0,7194 | 0,7125 |
+| artisinal\_mine | 51 | 0,2659 | 0,9020 | 0,3319 | 0,2941 |
+| bare\_ground | 130 | 0,2703 | 0,7615 | 0,0379 | 0,0308 |
 | blooming | 50 | 0,0787 | 0,8200 | 0,0000 | 0,0000 |
-| blow_down | 14 | 0,0206 | 0,7143 | 0,0000 | 0,0000 |
-| clear | 4.264 | 0,9094 | 0,9057 | 0,9490 | 0,9573 |
+| blow\_down | 14 | 0,0206 | 0,7143 | 0,0000 | 0,0000 |
+| clear | 4264 | 0,9094 | 0,9057 | 0,9490 | 0,9573 |
 | cloudy | 314 | 0,7451 | 0,9459 | 0,6974 | 0,6752 |
-| conventional_mine | 15 | 0,0860 | 0,9333 | 0,0000 | 0,0000 |
+| conventional\_mine | 15 | 0,0860 | 0,9333 | 0,0000 | 0,0000 |
 | cultivation | 672 | 0,4743 | 0,6280 | 0,1320 | 0,1116 |
 | habitation | 549 | 0,5591 | 0,7741 | 0,1317 | 0,1111 |
 | haze | 404 | 0,6447 | 0,8713 | 0,5591 | 0,5272 |
-| partly_cloudy | 1.089 | 0,7162 | 0,7282 | 0,7224 | 0,6979 |
-| primary | 5.618 | 0,9027 | 0,8838 | 0,9841 | 0,9877 |
-| road | 1.211 | 0,6847 | 0,7547 | 0,5080 | 0,4831 |
-| selective_logging | 51 | 0,0706 | 0,7255 | 0,0000 | 0,0000 |
-| slash_burn | 32 | 0,0591 | 0,7188 | 0,0000 | 0,0000 |
-| water | 1.111 | 0,5159 | 0,5968 | 0,2789 | 0,2439 |
+| partly\_cloudy | 1089 | 0,7162 | 0,7282 | 0,7224 | 0,6979 |
+| primary | 5618 | 0,9027 | 0,8838 | 0,9841 | 0,9877 |
+| road | 1211 | 0,6847 | 0,7547 | 0,5080 | 0,4831 |
+| selective\_logging | 51 | 0,0706 | 0,7255 | 0,0000 | 0,0000 |
+| slash\_burn | 32 | 0,0591 | 0,7188 | 0,0000 | 0,0000 |
+| water | 1111 | 0,5159 | 0,5968 | 0,2789 | 0,2439 |
 
-### 6.2.4 Tuning Hyperparameter
+Namun temuan terpenting dari perbandingan ini ada pada label langka. Pada threshold 0,5, F2 model advanced bernilai nol pada blow\_down, blooming, conventional\_mine, selective\_logging, dan slash\_burn, karena peluang kelas langka dari kumpulan pohon jarang melewati 0,5, dan recall artisinal\_mine turun dari 0,9020 menjadi 0,2941. Artinya model advanced lebih baik sebagai model keseluruhan, tetapi pada tahap ini baseline justru lebih dapat diandalkan untuk menangkap label inti aktivitas manusia yang menjadi fokus proyek. Perbandingan ini masih bersifat awal karena model advanced berjalan dengan parameter awal dan threshold kedua model sama sama tetap.
 
-**Yang dikerjakan.** Kedua model dicari parameter terbaiknya dengan cross-validation 3 lipatan (KFold acak, seed 42) yang hanya berjalan pada data latih, dengan skor tujuan F2 micro multi-label. Untuk Logistic Regression dipakai Grid Search atas 10 kombinasi: C pada 0,1; 0,5; 1; 5; 20 dan class_weight pada balanced atau tanpa pembobotan, dengan scaler di dalam Pipeline supaya tidak ada kebocoran antar lipatan. Untuk Random Forest dipakai pencarian acak 8 kandidat atas kedalaman maksimal, min_samples_leaf, max_features, dan class_weight; tahap pencarian memakai 40 pohon per label supaya waktu tetap wajar, lalu parameter terbaik dilatih ulang dengan 200 pohon. Skor sebelum dan sesudah tuning dibandingkan pada data validasi yang sama. Seluruh tuning berjalan sekitar 29,7 menit.
+Kesimpulan tahap Model Design adalah kedua model pertama berhasil dilatih dan terdokumentasi beserta justifikasinya, dengan skor validasi baseline 0,6954 dan advanced 0,7758. Dua tuas perbaikan yang jelas untuk tahap berikutnya adalah threshold per label yang disetel pada data validasi dan fitur yang lebih kaya. Di atas keduanya, model deep learning yang membaca piksel secara langsung diharapkan membantu pola halus yang hilang dari 9 angka ringkasan warna dan tekstur. Data uji tetap belum disentuh dan disimpan untuk penilaian akhir.
 
-**Hasilnya.**
 
-| Model | F2 micro awal | F2 micro sesudah tuning | F2 macro awal | F2 macro sesudah tuning | Recall micro awal | Recall micro sesudah tuning |
+#### 6.2.4 Tuning hyperparameter
+
+Sesudah kedua model dilatih dengan parameter awal, tahap berikutnya adalah tuning hyperparameter, yaitu pencarian nilai hyperparameter yang lebih baik daripada nilai awal dengan cara yang sistematis. Protokol tuning pada penelitian ini dibuat ketat agar hasilnya dapat dipertanggungjawabkan. Pencarian hanya memakai data latih sebanyak 28.335 citra dengan cross-validation KFold 3 lipatan yang diacak memakai seed 42. Skor yang dioptimalkan adalah F2 micro multi-label, yaitu metrik utama proyek, yang dihitung dengan scorer khusus karena scikit-learn tidak menyediakannya langsung untuk keluaran multi-label. Model dengan parameter terbaik kemudian dilatih ulang pada seluruh data latih dan dinilai satu kali pada data validasi sebanyak 6.071 citra dengan threshold tetap 0,5, sama seperti penilaian parameter awal, sehingga perbandingan sebelum dan sesudah tuning bersifat setara. Data uji tidak dibaca sama sekali pada tahap ini. Seluruh pencarian dijalankan oleh skrip tuning\_model\_ml.py dan dirangkum pada notebook 04\_tuning\_baseline\_ml dan 04\_tuning\_advanced\_ml, dengan total waktu jalan 1.784,57 detik atau sekitar 29,7 menit.
+
+Pada model baseline, pencarian dilakukan dengan GridSearchCV karena ruang pencariannya kecil: C dipilih dari 0,1; 0,5; 1,0; 5,0; dan 20,0, sedangkan class\_weight dipilih dari balanced dan tidak dipakai, sehingga ada 10 kombinasi yang semuanya dicoba. StandardScaler diletakkan di dalam Pipeline pencarian, sehingga scaler hanya di-fit pada bagian latih tiap lipatan dan tidak ada kebocoran informasi dari bagian validasi lipatan. Kombinasi terbaik adalah C sebesar 20,0 dengan class\_weight tidak dipakai, dengan skor cross-validation 0,7117. Waktu pencariannya 141,85 detik.
+
+Pada model advanced, ruang pencariannya lebih besar sehingga dipakai pencarian acak. Delapan kandidat diambil dengan ParameterSampler memakai seed 42 dari ruang berikut: max\_depth dari tidak dibatasi, 10, 20, dan 30; min\_samples\_leaf dari 1, 2, dan 4; max\_features dari sqrt, log2, dan 1,0; serta class\_weight dari balanced\_subsample, balanced, dan tidak dipakai. Pada tahap pencarian, n\_estimators diturunkan menjadi 40 pohon dari 200 pohon, karena kalibrasi awal menunjukkan satu kali fit 50 pohon pada dua pertiga data latih membutuhkan 60 detik, sehingga pencarian dengan 200 pohon tidak akan selesai dalam waktu CPU yang wajar. Parameter terbaik dari tahap pencarian kemudian dilatih ulang dengan n\_estimators 200 pohon sebagai model final. Kandidat terbaik mempunyai skor cross-validation 0,8135, dengan waktu pencarian 984,49 detik dan waktu latih ulang 287,80 detik. Parameter terbaik kedua model dirangkum pada Tabel 6.4.
+
+**Tabel 6.4. Parameter terbaik hasil tuning kedua model**
+
+| **Model** | **Metode pencarian** | **Parameter terbaik** | **Skor CV (F2 micro)** |
+| --- | --- | --- | --- |
+| Logistic Regression | GridSearchCV, 10 kombinasi | C = 20,0; class\_weight = tidak dipakai (None) | 0,7117 |
+| Random Forest | Pencarian acak, 8 kandidat | max\_depth = 30; min\_samples\_leaf = 2; max\_features = log2; class\_weight = balanced; n\_estimators final = 200 | 0,8135 |
+
+Hasil penilaian pada data validasi sebelum dan sesudah tuning dirangkum pada Tabel 6.5. Model advanced membaik dengan jelas: F2 micro naik dari 0,7758 menjadi 0,8160, yaitu naik 0,0402 poin, dan kenaikan itu terjadi bersamaan pada F2 macro dan recall micro, sehingga perbaikan tidak hanya datang dari label yang umum. Model baseline juga naik pada metrik utama, dari 0,6954 menjadi 0,7158, tetapi pembacaan hasil baseline memerlukan catatan khusus yang ditulis pada paragraf sesudah tabel.
+
+**Tabel 6.5. Skor data validasi sebelum dan sesudah tuning**
+
+| **Model** | **F2 micro sebelum** | **F2 micro sesudah** | **F2 macro sebelum** | **F2 macro sesudah** | **Recall micro sebelum** | **Recall micro sesudah** |
 | --- | --- | --- | --- | --- | --- | --- |
 | Logistic Regression | 0,6954 | 0,7158 | 0,4539 | 0,2762 | 0,8213 | 0,6867 |
 | Random Forest | 0,7758 | 0,8160 | 0,3560 | 0,4933 | 0,7544 | 0,8316 |
 
-Parameter terbaik Logistic Regression adalah C = 20 dengan class_weight tanpa pembobotan (skor cross-validation 0,7117). Skor F2 micro-nya naik, tetapi ada harga yang dicatat apa adanya: F2 macro turun dari 0,4539 menjadi 0,2762 dan recall micro turun, karena tanpa pembobotan kelas model lebih mengutamakan label umum dan makin jarang menebak label langka. Untuk tujuan proyek yang menekankan label langka, parameter awal yang seimbang sebenarnya lebih setia, jadi hasil tuning baseline ini dibaca sebagai perbaikan skor keseluruhan dengan pengorbanan di label langka.
+Catatan jujur untuk baseline adalah sebagai berikut. Parameter terbaik menurut skor cross-validation ternyata dicapai dengan melepas class\_weight balanced dan menaikkan C menjadi 20,0, yang berarti regularisasi diperlemah dan kelas mayoritas dibiarkan mendominasi. Akibatnya F2 micro memang naik, tetapi F2 macro turun tajam dari 0,4539 menjadi 0,2762 dan recall micro turun dari 0,8213 menjadi 0,6867. Penurunan F2 macro menunjukkan kinerja rata rata per label memburuk: model hasil tuning lebih jarang menebak label langka, sehingga ketepatannya pada label umum naik tetapi cakupannya pada label langka menyempit. Padahal label langka pada proyek ini justru memuat label inti aktivitas manusia seperti slash\_burn, selective\_logging, dan kedua label tambang, dan metrik F2 sendiri memberi bobot lebih besar pada recall. Dengan demikian hasil tuning baseline dibaca dua sisi: secara angka utama ia lebih baik daripada parameter awal, tetapi secara perilaku per label ia kurang setia pada tujuan proyek. Konfigurasi awal dengan class\_weight balanced tetap dipertahankan sebagai pembanding pada tahap evaluasi, dan temuan ini menjadi pelajaran bahwa fungsi skor tunggal pada pencarian hyperparameter dapat menggeser perilaku model ke arah yang tidak diinginkan bila tidak dibaca bersama metrik per label.
 
-Parameter terbaik Random Forest adalah kedalaman maksimal 30, min_samples_leaf 2, max_features log2, dan class_weight balanced (skor cross-validation 0,8135). Berbeda dengan baseline, di sini semua ukuran membaik bersamaan: F2 micro naik 0,0402, F2 macro naik dari 0,3560 menjadi 0,4933, dan recall micro naik menjadi 0,8316.
+#### 6.2.5 Kontrol overfitting pada model advanced
 
-### 6.2.5 Kontrol Overfitting
+Overfitting diperiksa dengan membandingkan skor F2 micro model pada data latih dengan skornya pada data validasi. Skor latih dihitung pada data yang dipakai melatih model yang sama, jadi angka itu tidak dibaca sebagai skor kinerja, melainkan hanya sebagai indikator selisih generalisasi: makin besar selisih antara skor latih dan skor validasi, makin kuat indikasi model menghafal data latih. Hasil perbandingan ini ditulis pada Tabel 6.6.
 
-Overfitting diperiksa dengan membandingkan skor data latih dan data validasi. Sebelum tuning, Random Forest menghafal data latih (skor latih 1,0000 berbanding validasi 0,7758, selisih 0,2242), sesuai sifat parameter awalnya yang kedalamannya bebas dan daunnya boleh berisi satu contoh. Sesudah tuning, skor latihnya 0,9760 dan validasi 0,8160, selisih menyempit menjadi 0,1600: pembatasan kedalaman dan syarat daun minimal membuat model kurang menghafal, dan skor validasinya justru naik, jadi tuning pada model ini berperan ganda. Logistic Regression sebaliknya tidak menunjukkan overfitting sama sekali (selisih hanya 0,0009 sebelum tuning dan minus 0,0039 sesudahnya); masalah model linear ini adalah underfitting, bukan menghafal.
+**Tabel 6.6. Perbandingan skor latih dan validasi untuk pemeriksaan overfitting**
+
+| **Model** | **Keadaan** | **F2 micro latih** | **F2 micro validasi** | **Selisih** |
+| --- | --- | --- | --- | --- |
+| Random Forest | Sebelum tuning | 1,0000 | 0,7758 | 0,2242 |
+| Random Forest | Sesudah tuning | 0,9760 | 0,8160 | 0,1600 |
+| Logistic Regression | Sebelum tuning | 0,6963 | 0,6954 | 0,0009 |
+| Logistic Regression | Sesudah tuning | 0,7120 | 0,7158 | -0,0039 |
+
+Random Forest dengan parameter awal menunjukkan overfitting yang nyata. Skor latihnya sempurna, yaitu 1,0000, sedangkan skor validasinya hanya 0,7758, sehingga selisihnya 0,2242. Keadaan ini sesuai dengan sifat parameter awalnya: kedalaman pohon tidak dibatasi dan min\_samples\_leaf bernilai 1, sehingga tiap pohon dapat tumbuh sampai menghafal contoh latihnya satu per satu. Sesudah tuning, skor latih turun menjadi 0,9760 dan skor validasi naik menjadi 0,8160, sehingga selisih menyempit menjadi 0,1600. Penyempitan ini datang dari parameter hasil pencarian itu sendiri, terutama max\_depth 30 yang membatasi kedalaman pohon dan min\_samples\_leaf 2 yang melarang daun berisi satu contoh, ditambah max\_features log2 yang memperkecil himpunan fitur pada tiap pemisahan. Artinya pada model ini tuning berperan ganda: menaikkan skor validasi sekaligus mengendalikan overfitting, tanpa perlu menambah data atau mengubah fitur.
+
+Sebagai pembanding, Logistic Regression hampir tidak menunjukkan selisih pada kedua keadaan, yaitu 0,0009 sebelum tuning dan -0,0039 sesudah tuning, dengan tanda minus pada angka kedua yang berarti skor validasinya sedikit lebih tinggi daripada skor latihnya. Pola ini menegaskan perbedaan karakter kedua model: model linear mempunyai varians rendah dan masalah utamanya adalah underfitting, sedangkan Random Forest mempunyai kapasitas jauh lebih besar sehingga pengendalian kompleksitas menjadi bagian wajib dari pemakaiannya. Sisa selisih pada Random Forest hasil tuning masih tergolong besar dan dicatat apa adanya; penanganannya dilanjutkan pada model deep learning yang memang membaca masukan jauh lebih kaya, dengan regularisasi yang dirancang sejak awal sebagaimana ditulis pada subbab 6.3.
 
 ### 6.3 Model Deep Learning: ResNet50
 
-#### 6.3.1 Pilihan Model
+#### 6.3.1 Pilihan model deep learning
 
-Model ketiga adalah ResNet50 dengan transfer learning, diimplementasikan dengan PyTorch. Alasannya tiga. Pertama, data latih 28.335 citra tergolong kecil untuk melatih jaringan konvolusi dalam dari nol, apalagi dengan label yang sangat tidak seimbang, sehingga jaringan dari nol akan mudah overfit dan lama mencapai kualitas fitur yang sama. Kedua, fitur yang sudah dipelajari ResNet50 dari ImageNet (1,28 juta citra, 1.000 kelas) relevan untuk citra satelit: detektor tepi, tekstur, pola warna, dan bentuk bertingkatnya sejenis dengan pola tajuk pohon, petak lahan, garis jalan, dan permukaan air. Ketiga, koneksi residu membuat jaringan 50 lapis tetap dapat dilatih tanpa gradien menghilang. Alasan tambahannya adalah keterbatasan dua model sebelumnya: keduanya hanya menerima 9 angka ringkasan, sehingga pola halus hilang sebelum model bekerja, sedangkan model ini membaca piksel citra secara langsung.
+Model ketiga yang dirancang pada penelitian ini adalah ResNet50 dengan transfer learning, diimplementasikan dengan PyTorch melalui pustaka torchvision. Pilihan ini diambil karena tiga alasan. Pertama, data latih proyek berjumlah 28.335 citra dari total 40.478 citra bersih, dan jumlah itu tergolong kecil untuk melatih jaringan konvolusi dalam dari nol, apalagi labelnya sangat tidak seimbang dengan label paling langka hanya muncul pada sekitar 0,24 persen citra. Jaringan yang dilatih dari nol pada keadaan seperti itu akan mudah overfit dan membutuhkan waktu latih jauh lebih lama untuk mencapai kualitas fitur yang sama. Kedua, fitur yang sudah dipelajari ResNet50 dari ImageNet, yaitu kumpulan 1,28 juta citra berlabel 1.000 kelas, relevan untuk citra satelit: detektor tepi, tekstur, pola warna, dan bentuk bertingkat yang dimilikinya sejenis dengan pola tekstur tajuk pohon, petak lahan, garis jalan, dan permukaan air, sehingga fitur tingkat rendah sampai menengah itu dapat dipakai ulang dan yang perlu dipelajari khusus hanyalah kepala klasifikasinya. Ketiga, koneksi residu pada ResNet memecahkan masalah gradien yang menghilang pada jaringan dalam melalui jalur pintas, sehingga jaringan 50 lapis tetap dapat dioptimasi dan menghasilkan hierarki fitur yang lebih kaya daripada jaringan konvolusi dangkal tanpa harus merancang arsitektur sendiri.
 
-#### 6.3.2 Arsitektur
+Dua alternatif dipertimbangkan dan tidak dipilih. Jaringan konvolusi kecil yang dirancang sendiri berisiko underfit pada pola tutupan lahan yang beragam dan tidak memanfaatkan pengetahuan visual yang sudah tersedia, sedangkan melatih ResNet50 dari nol tidak didukung oleh jumlah data dan waktu yang ada. Alasan lain yang tidak kalah penting adalah keterbatasan dua model sebelumnya: keduanya hanya menerima 9 angka ringkasan warna dan tekstur dari tiap citra, sehingga pola halus seperti bekas bakar dan celah tebangan hilang sebelum model bekerja. Model deep learning membaca piksel citra secara langsung, dan di situlah harapan perbaikan untuk label langka diletakkan.
 
-Arsitekturnya tersusun dari backbone ResNet50 berbobot awal ImageNet (IMAGENET1K_V2) tanpa kepala klasifikasi aslinya, yang pada tahap awal seluruhnya dibekukan dan hanya berfungsi sebagai pengekstrak fitur tetap; Global Average Pooling yang merata-ratakan peta fitur terakhir menjadi vektor 2.048 dimensi; Dropout 0,3 sebagai regularisasi; dan lapisan Linear 17 unit, satu untuk tiap label, dengan sigmoid yang digabungkan di dalam fungsi loss BCEWithLogitsLoss. Inductive bias jaringan konvolusi yang dimanfaatkan adalah lokalitas pola, hierarki fitur dari tepi sampai susunan abstrak, invariansi terhadap pergeseran posisi, dan pembagian bobot antar posisi. Jumlah parameter terverifikasi dari model yang dibangun: total 23.542.865, dan yang dilatih pada tahap awal hanya kepala klasifikasi sebesar 34.833 parameter.
+#### 6.3.2 Arsitektur model
 
-#### 6.3.3 Preprocessing Deep Learning
+Arsitektur model tersusun dari empat bagian sebagaimana dirangkum pada Tabel 6.7. Bagian pertama adalah backbone ResNet50 berbobot awal IMAGENET1K\_V2 tanpa lapisan klasifikasi aslinya. Pada tahap awal seluruh backbone dibekukan, artinya parameternya tidak diperbarui selama training dan ia hanya berfungsi sebagai pengekstrak fitur tetap. Bagian kedua adalah Global Average Pooling yang sudah menjadi bagian ujung ResNet50, yang merata ratakan peta fitur terakhir menjadi satu vektor 2.048 dimensi untuk tiap citra tanpa menambah parameter. Bagian ketiga adalah Dropout dengan peluang 0,3 sebagai regularisasi ringan sebelum lapisan klasifikasi. Bagian keempat adalah lapisan Linear dengan 17 unit keluaran, satu unit untuk setiap label, yang menggantikan kepala klasifikasi ImageNet. Fungsi sigmoid tidak diletakkan sebagai lapisan tersendiri karena fungsi loss BCEWithLogitsLoss sudah menggabungkannya di dalam perhitungan loss dengan cara yang lebih stabil secara numerik, sedangkan pada saat prediksi sigmoid diterapkan secara eksplisit pada keluaran linear. Susunan ini sesuai dengan sifat tugas multi-label, di mana setiap label diputuskan ada atau tidak secara bebas dan bukan saling meniadakan seperti pada klasifikasi multi-kelas.
 
-Citra diubah ukurannya dari 256 x 256 menjadi 224 x 224 piksel sesuai ukuran standar masukan ResNet50, lalu dinormalisasi dengan rata-rata dan simpangan baku ImageNet (rata-rata 0,485; 0,456; 0,406 dan simpangan baku 0,229; 0,224; 0,225), karena backbone pretrained mengharapkan masukan dengan statistik yang sama seperti saat ia dilatih. Augmentasi hanya diterapkan pada data latih: flip horizontal, flip vertikal (aman karena citra satelit tidak mempunyai arah atas yang baku), rotasi sampai 15 derajat, dan jitter warna ringan. Data validasi dan uji hanya diubah ukuran dan dinormalisasi, tanpa augmentasi.
+**Tabel 6.7. Susunan arsitektur dan jumlah parameter model deep learning**
 
-#### 6.3.5 Training Awal (Sanity Check)
+| **Komponen** | **Bentuk atau nilai** | **Jumlah parameter** | **Keterangan** |
+| --- | --- | --- | --- |
+| Backbone ResNet50 | Bobot IMAGENET1K\_V2, tanpa kepala asli | 23.508.032 | Dibekukan pada tahap awal, tidak dilatih |
+| Global Average Pooling | Vektor 2.048 dimensi | 0 | Merata ratakan peta fitur terakhir |
+| Dropout | Peluang 0,3 | 0 | Regularisasi sebelum lapisan klasifikasi |
+| Lapisan Linear (kepala baru) | 2.048 menuju 17 unit | 34.833 | Satu unit untuk setiap label |
+| Total model | ResNet50 dengan kepala 17 label | 23.542.865 | Yang dilatih hanya kepala baru sebanyak 34.833 parameter |
 
-Sebelum pelatihan penuh, model dijalankan sebagai training awal di Google Colab dengan GPU Tesla T4 (PyTorch 2.14.1) untuk memastikan seluruh pipa berjalan: data terbaca, model terbangun, dan loss bergerak turun. Pada subset 512 citra latih, 1 epoch, batch 32 (16 batch, sekitar 7 detik), loss turun dari 0,7013 pada batch pertama menjadi 0,2757 pada batch terakhir, tanpa kesalahan. Pemeriksaan ini dinyatakan lolos; pelatihan penuhnya adalah pekerjaan tahap berikutnya.
+Jumlah parameter pada tabel itu bukan sekadar hitungan di atas kertas. Kepala baru dihitung dari struktur lapisannya, yaitu 2.048 dikali 17 bobot ditambah 17 bias, yang menghasilkan 34.833 parameter, dan angka total model 23.542.865 diperoleh dari penjumlahan parameter backbone tanpa kepala dan kepala baru. Kedua angka ini kemudian diverifikasi dari model yang benar benar dibangun pada saat sanity check di Google Colab, dan hasilnya cocok persis, sebagaimana dilaporkan pada subbab 6.3.5.
 
-#### 6.3.6 Pelatihan Penuh dan Penyetelan Threshold
+Inductive bias jaringan konvolusi yang dimanfaatkan pada rancangan ini ada empat. Pertama lokalitas, yaitu filter kecil membaca pola pada lingkungan piksel terdekat, yang sesuai dengan sifat jejak aktivitas di permukaan lahan yang bersifat lokal seperti bekas bakar, petak terbuka, dan garis jalan. Kedua hierarki fitur, yaitu lapisan awal menangkap tepi dan tekstur sedangkan lapisan yang lebih dalam menangkap susunan yang lebih abstrak. Ketiga invariansi translasi, yaitu pola yang sama tetap dikenali di posisi mana pun pada citra karena filter yang sama digeser ke seluruh citra dan pooling merangkum hasilnya. Keempat pembagian bobot, yang membuat jumlah parameter jauh lebih kecil daripada jaringan terhubung penuh yang membaca piksel satu per satu.
 
-Pelatihan penuh dijalankan di Google Colab (Tesla T4) pada 7 Desember 2026, memakai data latih dan validasi saja. Jalannya dibagi tiga langkah. Pertama, fitur dari backbone yang dibekukan diekstrak sekali untuk seluruh citra (132,4 detik), lalu kepala klasifikasi dilatih di atas fitur itu selama 20 epoch. Kedua, kepala terbaik dipasang kembali ke model utuh dan blok terakhir backbone (layer4) dibuka untuk fine-tuning 3 epoch dengan laju belajar lebih kecil. Ketiga, threshold tiap label dicari satu per satu pada data validasi, dari 0,05 sampai 0,95, dan dipilih yang memberi F2 tertinggi untuk label itu. Threshold hasil pencarian ini dibekukan dan tidak diubah lagi sesudahnya.
+#### 6.3.3 Preprocessing dan augmentasi untuk deep learning
 
-Skornya naik di tiap langkah. Kepala di atas fitur beku mencapai F2 micro validasi terbaik 0,8539 pada epoch 16, sesudah itu bergerak datar di sekitar 0,85. Fine-tuning layer4 menaikkannya menjadi 0,8782. Penyetelan threshold memberi lompatan terakhir ke 0,9064 (F2 macro 0,6742). Angka itu sudah melewati target proyek 0,87, walaupun penetapan resminya tetap menunggu evaluasi pada data uji, karena threshold dicari dan dinilai pada data validasi yang sama. Skor tahap ketiga ini kami baca sebagai arah, bukan nilai akhir.
+Masukan model berukuran 224 kali 224 kali 3. Citra asli proyek berukuran 256 kali 256 piksel dalam format JPG tiga kanal, sehingga setiap citra diubah ukurannya menjadi 224 kali 224 piksel. Ukuran itu adalah ukuran standar masukan ResNet50 dari masa latihnya di ImageNet, sehingga bobot awal dipakai pada resolusi yang sesuai, dan pengecilan ukuran ini sekaligus mengurangi beban hitung. Sesudah diubah ukurannya, citra dinormalisasi dengan nilai mean dan standar deviasi ImageNet, yaitu mean 0,485; 0,456; dan 0,406 serta standar deviasi 0,229; 0,224; dan 0,225 untuk kanal merah, hijau, dan biru. Normalisasi ini wajib mengikuti statistik ImageNet karena backbone berbobot awal mengharapkan masukan yang diskalakan dengan cara yang sama seperti saat ia dilatih; pemakaian statistik lain akan menggeser distribusi masukan dan merusak fitur awal yang justru ingin dipakai ulang.
 
-Yang paling terasa berubah adalah label inti. Artisinal_mine, yang pada Random Forest awal hampir tidak pernah terprediksi, di sini mendapat F2 0,9057 dengan recall 0,9412. Conventional_mine mencapai 0,6000, selective_logging 0,4299, dan slash_burn 0,2632 dengan recall 0,4688, dari hanya 32 contoh positif di validasi. Threshold slash_burn turun sampai 0,05, paling rendah di antara semua label, karena pada label ini kami memang lebih memilih model yang berani menebak daripada melewatkan bekas bakar yang sebenarnya ada. Satu label tetap gagal total, yaitu blow_down dengan F2 0. Label itu hanya punya 14 contoh positif di validasi dan pola visualnya paling sulit dipisahkan dari tutupan lahan di sekitarnya. Model terbaik beserta threshold beku dan peluang validasinya tersimpan, siap dipakai pada evaluasi akhir dan demo.
+Augmentasi hanya diterapkan pada data latih. Bentuknya adalah flip horizontal, flip vertikal, rotasi acak sampai 15 derajat, dan color jitter ringan sebesar 0,2 untuk kecerahan, kontras, dan saturasi. Flip vertikal aman dipakai pada citra satelit karena citra tampak atas tidak mempunyai arah atas yang baku, berbeda dengan foto biasa. Augmentasi memperbanyak variasi citra latih tanpa mengumpulkan data baru dan merupakan salah satu pengendalian overfitting pada model ini, melengkapi pembekuan backbone dan Dropout. Data validasi dan data uji tidak diberi augmentasi sama sekali, hanya diubah ukurannya dan dinormalisasi, supaya skor penilaian mencerminkan kinerja pada citra asli. Label dibaca dari kolom tags pada berkas split dan diubah menjadi vektor multi-hot 17 dimensi mengikuti urutan label tetap proyek. Data uji tidak dibaca pada tahap perancangan dan pemeriksaan awal ini.
+
+#### 6.3.5 Training awal sebagai sanity check
+
+Sebelum training penuh dilakukan, rancangan model diperiksa melalui training awal berskala kecil yang disebut sanity check. Pemeriksaan ini dijalankan pada 3 Desember 2026 di Google Colab dengan runtime GPU Tesla T4, memakai PyTorch versi 2.14.1+cu130 dengan CUDA tersedia dan device yang terpakai adalah cuda. Notebook Colab yang dipakai dapat dibuka pada alamat https://colab.research.google.com/drive/1lkPV\_5Zg4Gxz2ZnPOFgFfpLLyN1M5tCV dan hasil lengkapnya tersimpan pada berkas hasil\_deep\_learning\_sanity.json, sedangkan rancangan dan sel kodenya berada pada notebook 04\_deep\_learning\_design. Konfigurasi pemeriksaannya adalah subset 512 citra latih, 1 epoch, ukuran batch 32 sehingga terdapat 16 batch, fungsi loss BCEWithLogitsLoss, dan optimizer Adam dengan learning rate 0,001. Seluruh rangkaian berjalan dalam waktu 7,0 detik tanpa error.
+
+Dua hal dibuktikan oleh pemeriksaan ini. Pertama, jumlah parameter yang terbaca dari model yang dibangun adalah 23.542.865 parameter secara total dan 34.833 parameter yang terlatih, cocok persis dengan hitungan rancangan pada subbab 6.3.2, dan kesesuaian itu menegaskan bahwa backbone benar benar beku dan hanya kepala baru yang belajar. Kedua, nilai loss menurun selama training berjalan, dari 0,7013 pada batch pertama menjadi 0,2757 pada batch terakhir, sebagaimana dirinci pada Tabel 6.8. Loss tidak turun pada setiap langkah karena urutan batch diacak dan augmentasi aktif pada data latih, tetapi arah keseluruhannya menurun dengan jelas.
+
+**Tabel 6.8. Nilai loss pada setiap batch dalam sanity check**
+
+| **Batch** | **Loss** |
+| --- | --- |
+| Batch 1 | 0,7013 |
+| Batch 2 | 0,6024 |
+| Batch 3 | 0,5301 |
+| Batch 4 | 0,4647 |
+| Batch 5 | 0,3971 |
+| Batch 6 | 0,3762 |
+| Batch 7 | 0,3219 |
+| Batch 8 | 0,3435 |
+| Batch 9 | 0,3167 |
+| Batch 10 | 0,3093 |
+| Batch 11 | 0,3398 |
+| Batch 12 | 0,2683 |
+| Batch 13 | 0,2523 |
+| Batch 14 | 0,2700 |
+| Batch 15 | 0,3535 |
+| Batch 16 | 0,2757 |
+
+Kriteria kelulusan sanity check yang ditetapkan sejak awal ada dua, yaitu kode berjalan tanpa error dan loss pada batch terakhir lebih kecil daripada loss pada batch pertama. Kedua kriteria itu terpenuhi, sehingga rancangan model dinyatakan lolos pemeriksaan awal dan siap masuk training penuh. Skor F2 tidak dilaporkan dari pemeriksaan ini karena tujuannya hanya memeriksa kebenaran pipa training, bukan menilai kemampuan model; menilai model dari 512 citra yang dilatih satu epoch akan menghasilkan angka yang menyesatkan. Training penuh sendiri belum dijalankan pada tahap ini dan menjadi pekerjaan tahap optimasi berikutnya, dengan pola backbone tetap beku pada epoch awal lalu sebagian blok terakhir dibuka dengan learning rate lebih kecil, dipantau memakai F2 micro pada data validasi.
+
+Dengan selesainya tahap ini, keadaan proyek adalah sebagai berikut. Model advanced hasil tuning mempunyai F2 micro validasi 0,8160 dan menjadi model klasik terbaik sementara, dengan overfitting yang sudah jauh berkurang dibandingkan parameter awalnya. Model baseline hasil tuning naik pada metrik utama tetapi membawa catatan perilaku per label yang harus dibaca pada tahap evaluasi. Model deep learning selesai dirancang dan lolos pemeriksaan awal di GPU. Data uji tetap belum disentuh dan tetap disimpan untuk penilaian akhir ketiga model secara bersamaan.
+
+#### 6.3.6 Pelatihan penuh dan penyetelan threshold
+
+Pelatihan penuh dijalankan di Google Colab pada 7 Desember 2026 memakai akun dengan GPU Tesla T4, dan rangkaiannya ditulis pada notebook 05_deep_learning_training. Berbeda dengan sanity check yang hanya memeriksa pipa, pelatihan ini memakai seluruh data latih dan berjalan dalam tiga langkah yang berurutan.
+
+Langkah pertama melatih kepala klasifikasi saja dengan backbone tetap beku. Fitur dari backbone diekstrak satu kali untuk seluruh citra latih dan validasi, lalu kepala dilatih selama 20 epoch. Skor F2 micro validasi naik dari 0,7868 pada epoch pertama dan mencapai nilai terbaiknya 0,8539 pada epoch ke 16. Langkah kedua adalah fine-tuning, yaitu membuka blok terakhir backbone, yaitu layer4, beserta kepala klasifikasi, lalu melatih keduanya selama 3 epoch dengan learning rate yang jauh lebih kecil, 0,0001. Jumlah parameter yang dilatih pada langkah ini adalah 14.999.569. Skor validasi naik pada setiap epoch, dari 0,8670 menjadi 0,8766 dan berakhir pada 0,8782. Langkah ketiga menyetel threshold untuk tiap label secara terpisah pada data validasi, dengan menyapu nilai 0,05 sampai 0,95 dan mengambil nilai yang memberi F2 tertinggi untuk label tersebut. Dengan threshold yang disetel itu, F2 micro validasi menjadi 0,9064 dan F2 macro menjadi 0,6742.
+
+Hasil per label pada langkah ketiga menunjukkan pola yang tidak rata. Label inti terbantu dengan jelas: artisinal_mine mencapai F2 0,9057 dan conventional_mine 0,6000. Selective_logging mencapai 0,4299 dan slash_burn 0,2632 dengan recall 0,4688, yang berarti sekitar 15 dari 32 contoh positifnya tertangkap, sesudah threshold-nya diturunkan sampai 0,05 karena kami memang lebih memilih model yang berani menebak pada label bekas bakar. Satu label gagal total, yaitu blow_down dengan F2 0, karena hanya ada 14 contoh positif di validasi dan polanya paling sulit dibedakan dari tutupan di sekitarnya. Perlu dicatat bahwa skor langkah ketiga ini disetel dan dinilai pada data validasi yang sama, jadi sifatnya adalah gambaran arah. Nilai yang sahih untuk model ini adalah nilai pada data uji dengan threshold yang sudah dibekukan, yang dilaporkan pada subbab 6.4.
 
 <a id="64-evaluasi-akhir-pada-data-uji"></a>
-### 6.4 Evaluasi Akhir pada Data Uji
+### 6.4 Evaluasi akhir pada data uji
 
-Data uji akhirnya dibuka pada 9 Desember 2026, satu kali, sesudah semua keputusan pemodelan selesai. Aturannya sama untuk ketiga model: yang dinilai adalah model hasil pekerjaan sebelumnya apa adanya, tanpa penyetelan baru. Dua model machine learning memakai threshold tetap 0,5, sedangkan ResNet50 memakai threshold per label yang dibekukan di Tahap 4.
+Data uji dibuka pertama kali pada 9 Desember 2026, sesudah seluruh keputusan pemodelan selesai diambil. Ketiga model dinilai satu kali pada 6.072 citra uji dengan aturan yang sudah dibekukan sebelumnya. Dua model machine learning dilatih ulang pada seluruh data latih memakai parameter terbaik hasil tuning, lalu dinilai dengan threshold tetap 0,5. ResNet50 dinilai di Google Colab memakai model terbaik hasil pelatihan penuh dan threshold per label dari Tahap 4, tanpa penyetelan apa pun pada data uji. Hasil globalnya dirangkum pada Tabel 6.9.
 
-Hasilnya, F2 micro pada 6.072 citra uji:
+**Tabel 6.9. Hasil akhir ketiga model pada data uji**
 
-| Model | F2 micro |
-| --- | --- |
-| Logistic Regression sesudah tuning | 0,7134 |
-| Random Forest sesudah tuning | 0,8207 |
-| ResNet50 dengan threshold beku | 0,9044 |
+| **Model** | **F2 micro** | **F2 macro** | **Recall micro** |
+| --- | --- | --- | --- |
+| Logistic Regression sesudah tuning | 0.7134 | 0.2725 | 0.6836 |
+| Random Forest sesudah tuning | 0.8207 | 0.5055 | 0.8373 |
+| ResNet50 dengan threshold beku | 0.9044 | 0.6596 | - |
 
-Dua model machine learning hasilnya dekat sekali dengan angka validasinya masing-masing, 0,7158 dan 0,8160, jadi tidak ada penurunan yang mengagetkan. ResNet50 mendapat 0,9044 dan melewati target proyek 0,87 pada penilaian resminya. Sebagai pembanding, dengan threshold seragam 0,5 skornya 0,8764, jadi sebagian keunggulan itu memang datang dari penyetelan threshold di Tahap 4, dan sebagian lagi dari modelnya sendiri yang sudah di atas dua model lain bahkan sebelum threshold disetel.
+Dua model machine learning memperoleh hasil yang sangat dekat dengan angka validasinya, yaitu 0,7158 untuk Logistic Regression dan 0,8160 untuk Random Forest, sehingga tidak ada penurunan yang mengagetkan ketika model berpindah ke data yang belum pernah dilihat. ResNet50 memperoleh F2 micro 0,9044 dan dengan itu melewati target proyek sebesar 0,87 pada penilaian resminya. Sebagai pembanding, bila threshold ResNet50 diseragamkan pada 0,5, skornya adalah 0,8764. Angka itu menunjukkan dua hal sekaligus: modelnya sendiri sudah berada di atas target dan di atas kedua model lain, dan penyetelan threshold per label memberi tambahan sekitar 0,028 poin di atasnya.
 
-Rincian per labelnya sejalan dengan yang terlihat di validasi. Label inti terbagi dua: artisinal_mine 0,7854 dan conventional_mine 0,6944 cukup tertangkap, sedangkan selective_logging 0,3571 dan slash_burn 0,2465 tetap lemah. blow_down sekali lagi nol, dari 15 contoh positif tidak ada yang terdeteksi. Kelemahan itu bukan kejutan dari data uji, melainkan pola yang sama yang sudah muncul sejak validasi dan memang belum terpecahkan sampai akhir. Rincian lengkapnya ada pada notebook 06 dan berkas results/hasil_evaluasi_akhir_ml.json serta results/hasil_evaluasi_akhir_dl.json.
+Hasil per label pada data uji disajikan pada Tabel 6.10. Polanya meneruskan apa yang terlihat pada validasi. Label yang umum dan berpola jelas, seperti primary, clear, dan partly_cloudy, hampir sempurna pada ResNet50. Pada label inti aktivitas manusia hasilnya terbagi dua. Artisinal_mine mencapai F2 0,7854 dengan recall 0,8039 dan conventional_mine mencapai 0,6944 dengan recall 0,6667, keduanya jauh di atas capaian dua model klasik pada label yang sama. Selective_logging dan slash_burn tetap lemah dengan F2 0,3571 dan 0,2465, walaupun recall slash_burn sebesar 0,4516 menunjukkan model masih menangkap hampir separuh contohnya. Blow_down kembali bernilai nol: dari 15 contoh positif pada data uji tidak ada satu pun yang terdeteksi, sama seperti pada validasi.
+
+**Tabel 6.10. Hasil per label pada data uji**
+
+| **Label** | **Positif uji** | **LR F2** | **RF F2** | **ResNet50 F2** | **ResNet50 recall** |
+| --- | --- | --- | --- | --- | --- |
+| agriculture | 1847 | 0.5387 | 0.7936 | 0.8839 | 0.9524 |
+| artisinal_mine | 51 | 0.2511 | 0.5166 | 0.7854 | 0.8039 |
+| bare_ground | 129 | 0.0000 | 0.2346 | 0.3913 | 0.4884 |
+| blooming | 50 | 0.0000 | 0.1688 | 0.2830 | 0.3600 |
+| blow_down | 15 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| clear | 4265 | 0.9452 | 0.9369 | 0.9758 | 0.9892 |
+| cloudy | 313 | 0.6149 | 0.7683 | 0.8587 | 0.9201 |
+| conventional_mine | 15 | 0.0820 | 0.2817 | 0.6944 | 0.6667 |
+| cultivation | 671 | 0.0110 | 0.4477 | 0.6533 | 0.8420 |
+| habitation | 549 | 0.0372 | 0.5081 | 0.7416 | 0.7705 |
+| haze | 405 | 0.1097 | 0.7077 | 0.7626 | 0.8691 |
+| partly_cloudy | 1089 | 0.5374 | 0.7968 | 0.9410 | 0.9725 |
+| primary | 5633 | 0.9802 | 0.9678 | 0.9902 | 0.9964 |
+| road | 1210 | 0.3398 | 0.6867 | 0.8545 | 0.9132 |
+| selective_logging | 51 | 0.0000 | 0.1025 | 0.3571 | 0.4118 |
+| slash_burn | 31 | 0.0000 | 0.1515 | 0.2465 | 0.4516 |
+| water | 1112 | 0.1850 | 0.5240 | 0.7939 | 0.8327 |
+
+Kelemahan pada label langka itu bukan kejutan yang muncul di data uji, melainkan pola yang sama sejak validasi, dan penyebabnya dapat ditunjuk dengan cukup jelas. Contoh positifnya memang sangat sedikit, hanya 15 sampai 51 citra pada data uji untuk label inti dan blow_down, dan pola visualnya halus pada resolusi 3,7 meter per piksel: celah tebangan selektif dan bekas bakar kecil mudah tertutup oleh tutupan lahan di sekitarnya. Dengan keadaan itu, keluaran model pada penelitian ini memang paling tepat diposisikan sebagai skrining awal yang menandai citra yang patut diperiksa lebih lanjut, bukan sebagai penentuan akhir bahwa suatu aktivitas benar benar terjadi.
+
+<a id="bab-7-penutup"></a>
+## Bab 7 Penutup
+
+### 7.1 Kesimpulan
+
+Penelitian ini membangun dan membandingkan tiga model untuk mengklasifikasikan 17 label tutupan lahan dan aktivitas manusia pada citra satelit hutan tropis Amazon, dengan penekanan pada empat label inti penyebab deforestasi. Seluruh pekerjaan mengikuti satu protokol yang sama: data dibagi menjadi latih, validasi, dan uji dengan stratifikasi multi-label, penyetelan hanya memakai data validasi, dan data uji dibuka satu kali pada penilaian akhir.
+
+Berdasarkan hasil pada data uji, kesimpulan yang dapat ditarik adalah sebagai berikut. Pertama, model deep learning ResNet50 dengan transfer learning adalah model terbaik pada penelitian ini dengan F2 micro 0,9044, melewati target proyek sebesar 0,87. Kedua, jenjang kerumitan model memang terbayar: Logistic Regression memperoleh 0,7134, Random Forest memperoleh 0,8207, dan ResNet50 memperoleh 0,9044 pada data dan protokol yang sama, sehingga membaca citra secara langsung memberi kenaikan yang jelas dibandingkan bekerja dari 9 fitur ringkasan warna dan tekstur. Ketiga, tuning hyperparameter membantu model advanced secara nyata, menaikkan F2 validasi Random Forest dari 0,7758 menjadi 0,8160 sekaligus mengurangi overfitting-nya, sedangkan pada baseline tuning menaikkan metrik utama tetapi mengorbankan cakupan label langka, yang menunjukkan skor tunggal tidak cukup untuk menilai hasil penyetelan. Keempat, penyetelan threshold per label pada data validasi memberi tambahan hasil yang nyata pada model deep learning, dari 0,8764 menjadi 0,9044 pada data uji. Kelima, label langka tetap menjadi titik lemah yang konsisten di semua model dan semua tahap: blow_down tidak terdeteksi sama sekali, sedangkan slash_burn dan selective_logging tertangkap sebagian saja, karena contohnya sedikit dan pola visualnya halus pada resolusi citra yang tersedia.
+
+Satu batasan perlu dinyatakan dengan jelas. Label pada dataset ini menyatakan keadaan dan jejak yang terlihat pada satu citra bertanggal, bukan perubahan hutan dari waktu ke waktu. Karena itu keluaran model penelitian ini adalah skrining awal untuk menandai citra yang patut diperiksa, dan penentuan deforestasi yang sesungguhnya tetap memerlukan citra pembanding atau data temporal dari sumber seperti peta perubahan hutan tahunan.
+
+### 7.2 Saran
+
+Beberapa hal dapat dikerjakan untuk mengembangkan penelitian ini. Model terbaik yang dihasilkan sudah dipakai pada demo berbasis Streamlit, sehingga cara kerjanya dapat dicoba langsung dengan mengunggah citra satelit dan melihat label beserta peluangnya. Untuk menaikkan kinerja label langka, arah yang paling masuk akal adalah menambah contoh latih untuk label tersebut atau memakai pendekatan yang memang dirancang untuk ketidakseimbangan ekstrem, karena penyetelan threshold saja terbukti tidak cukup untuk label seperti blow_down. Penerapan pada hutan Indonesia memerlukan pelabelan data lokal terlebih dahulu, sebab model dilatih pada bentang Amazon dengan sensor dan resolusi tertentu, dan hasilnya pada wilayah lain tidak dapat diklaim tanpa pengujian berlabel di wilayah tersebut. Terakhir, penelitian lanjutan yang membandingkan dua waktu pemotretan pada lokasi yang sama akan menjawab pertanyaan yang tidak dapat dijawab penelitian ini, yaitu perubahan hutan yang sesungguhnya.
 
 <a id="demo-model"></a>
 ## Demo Model
@@ -360,8 +592,8 @@ deteksi-deforestasi-sdg15/
 │   ├── contoh_acak/                      # kolam citra acak dari data uji
 │   └── indonesia/                        # citra satelit Indonesia, termasuk ubin Sentinel-2 Kalimantan
 └── results/
-    ├── hasil_*.json                      # berkas hasil resmi tiap tahap pemodelan dan evaluasi
-    └── LAPORAN-PERKEMBANGAN.md           # laporan perkembangan proyek
+    ├── hasil_*.json                                          # berkas hasil resmi tiap tahap pemodelan dan evaluasi
+    └── 244311058_Riyan_Zakaria_Zulkarnain_Laporan_Akhir.pdf  # laporan akhir lengkap
 ```
 
 <a id="menjalankan-ulang"></a>
@@ -388,7 +620,14 @@ streamlit run demo/app.py
 <a id="referensi"></a>
 ## Referensi
 
-Dua referensi berikut menjadi pijakan ilmiah proyek ini sejak pengajuan ide.
+Hansen, M. C., Potapov, P. V., Moore, R., Hancher, M., Turubanova, S. A., Tyukavina, A., Thau, D., Stehman, S. V., Goetz, S. J., Loveland, T. R., Kommareddy, A., Egorov, A., Chini, L., Justice, C. O., dan Townshend, J. R. G. (2013). High-resolution global maps of 21st-century forest cover change. Science, 342(6160), 850-853. https://doi.org/10.1126/science.1244693
 
-1. Ji, J., Jing, W., Chen, G., Lin, J., & Song, H. (2020). Multi-label remote sensing image classification with latent semantic dependencies. *Remote Sensing*, *12*(7), 1110. https://doi.org/10.3390/rs12071110 — memakai dataset yang sama (Planet) dengan DenseNet121-BC, attention, dan LSTM, serta loss berbobot untuk label langka.
-2. Hansen, M. C., Potapov, P. V., Moore, R., Hancher, M., Turubanova, S. A., Tyukavina, A., Thau, D., Stehman, S. V., Goetz, S. J., Loveland, T. R., Kommareddy, A., Egorov, A., Chini, L., Justice, C. O., & Townshend, J. R. G. (2013). High-resolution global maps of 21st-century forest cover change. *Science*, *342*(6160), 850–853. https://doi.org/10.1126/science.1244693 — menunjukkan skala kehilangan hutan global dari citra satelit.
+He, K., Zhang, X., Ren, S., dan Sun, J. (2016). Deep residual learning for image recognition. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 770-778.
+
+Ji, J., Jing, W., Chen, G., Lin, J., dan Song, H. (2020). Multi-label remote sensing image classification with latent semantic dependencies. Remote Sensing, 12(7), 1110. https://doi.org/10.3390/rs12071110
+
+Kaggle. (2017). Planet: Understanding the Amazon from Space. https://www.kaggle.com/c/planet-understanding-the-amazon-from-space
+
+Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., Killeen, T., Lin, Z., Gimelshein, N., Antiga, L., Desmaison, A., Kopf, A., Yang, E., DeVito, Z., Raison, M., Tejani, A., Chilamkurthy, S., Steiner, B., Fang, L., Bai, J., dan Chintala, S. (2019). PyTorch: An imperative style, high-performance deep learning library. Advances in Neural Information Processing Systems, 32.
+
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., dan Duchesnay, E. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830.
