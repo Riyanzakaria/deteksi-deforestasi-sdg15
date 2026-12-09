@@ -16,7 +16,7 @@ Susunan README ini mengikuti susunan bab laporan proyek, dari Bab 1 sampai peker
 | Target | F2 minimal 0,87 pada data uji |
 
 <a id="isi"></a>
-**Isi:** [Bab 1 Pendahuluan](#bab-1-pendahuluan) · [Bab 2 Tinjauan Pustaka dan SDG](#bab-2-tinjauan-pustaka-dan-keterkaitan-sdg) · [Bab 3 Metode](#bab-3-metode) · [Bab 4 Data Understanding](#bab-4-data-understanding) · [Bab 5 Data Preparation](#bab-5-data-preparation) · [Bab 6 Model Design](#bab-6-model-design) · [Kemajuan Proyek](#kemajuan-proyek) · [Risiko dan Pertimbangan Etika](#risiko-dan-pertimbangan-etika) · [Struktur Repository](#struktur-repository) · [Menjalankan Ulang](#menjalankan-ulang) · [Referensi](#referensi)
+**Isi:** [Bab 1 Pendahuluan](#bab-1-pendahuluan) · [Bab 2 Tinjauan Pustaka dan SDG](#bab-2-tinjauan-pustaka-dan-keterkaitan-sdg) · [Bab 3 Metode](#bab-3-metode) · [Bab 4 Data Understanding](#bab-4-data-understanding) · [Bab 5 Data Preparation](#bab-5-data-preparation) · [Bab 6 Model Design](#bab-6-model-design) · [Demo Model](#demo-model) · [Kemajuan Proyek](#kemajuan-proyek) · [Risiko dan Pertimbangan Etika](#risiko-dan-pertimbangan-etika) · [Struktur Repository](#struktur-repository) · [Menjalankan Ulang](#menjalankan-ulang) · [Referensi](#referensi)
 
 <a id="bab-1-pendahuluan"></a>
 ## Bab 1 Pendahuluan
@@ -283,6 +283,15 @@ Dua model machine learning hasilnya dekat sekali dengan angka validasinya masing
 
 Rincian per labelnya sejalan dengan yang terlihat di validasi. Label inti terbagi dua: artisinal_mine 0,7854 dan conventional_mine 0,6944 cukup tertangkap, sedangkan selective_logging 0,3571 dan slash_burn 0,2465 tetap lemah. blow_down sekali lagi nol, dari 15 contoh positif tidak ada yang terdeteksi. Kelemahan itu bukan kejutan dari data uji, melainkan pola yang sama yang sudah muncul sejak validasi dan memang belum terpecahkan sampai akhir. Rincian lengkapnya ada pada notebook 06 dan berkas results/hasil_evaluasi_akhir_ml.json serta results/hasil_evaluasi_akhir_dl.json.
 
+<a id="demo-model"></a>
+## Demo Model
+
+Model ResNet50 final dibungkus menjadi aplikasi demo berbasis Streamlit di folder `demo/`, supaya hasilnya bisa dicoba langsung tanpa membuka notebook. Satu citra dipilih atau diunggah, model membacanya, lalu halaman menampilkan label yang terdeteksi dalam bahasa Indonesia beserta keyakinannya dalam persen, seberapa kuat indikasi aktivitas manusianya, dan perbandingan dengan label sebenarnya bila citranya berasal dari dataset.
+
+Sumber citra yang tersedia di dalam demo ada empat macam. Contoh dari data uji yang label sebenarnya diketahui, citra acak dari data uji, citra satelit Indonesia, dan unggahan citra sendiri. Untuk Indonesia, selain dua citra NASA berskala wilayah besar, demo ini juga memuat empat ubin Sentinel-2 di atas Kalimantan Tengah yang dipotong 256 x 256 piksel pada resolusi 10 meter per piksel, sebanding dengan ukuran citra latih Planet. Citra Indonesia tidak punya label sebenarnya, jadi hasil model di atasnya murni untuk mencoba dan tidak dinilai benar atau salahnya.
+
+Aplikasi ini sudah diuji jalan di komputer lokal dengan model aslinya. Yang belum dikerjakan adalah menayangkannya ke Streamlit Community Cloud supaya bisa dibuka lewat tautan publik.
+
 <a id="kemajuan-proyek"></a>
 ## Kemajuan Proyek
 
@@ -300,9 +309,11 @@ Ringkasan status seluruh pekerjaan, mengikuti urutan bab di atas:
 | Desain deep learning dan training awal (Bab 6.3) | Selesai | ResNet50 dirancang, parameter terverifikasi 23.542.865, dan training awal di Colab lolos dengan loss turun dari 0,7013 ke 0,2757 |
 | Pelatihan penuh deep learning (Bab 6.3.6) | Selesai | ResNet50 dilatih penuh di Colab pada 7 Desember 2026. F2 micro validasi 0,8782 pada threshold 0,5 dan 0,9064 sesudah threshold per label disetel; rincian per tahap ada pada notebook 05 dan results/hasil_tahap4.json |
 | Evaluasi akhir pada data uji (Bab 6.4) | Selesai | Ketiga model dibandingkan satu kali pada data uji 6.072 citra pada 9 Desember 2026. Logistic Regression 0,7134, Random Forest 0,8207, dan ResNet50 0,9044 dengan threshold beku, melewati target proyek 0,87 |
-| Demo, laporan akhir, dan presentasi | Berikutnya | Demo Streamlit memakai model ResNet50 final, laporan lengkap gabungan semua bab, lalu presentasi penutup |
+| Laporan akhir | Selesai | Laporan lengkap Bab 1 sampai Bab 7 dan daftar pustaka, selesai pada 9 Desember 2026 |
+| Demo Streamlit | Selesai dibangun, belum ditayangkan | Aplikasi demo memakai model ResNet50 final dan sudah diuji lokal; penayangan ke Streamlit Community Cloud belum dikerjakan |
+| Presentasi penutup | Berikutnya | Presentasi proyek akhir di Minggu 16 |
 
-Posisi proyek saat ini: seluruh pemodelan dan evaluasi sudah tuntas, dan model terbaiknya jelas ResNet50. Yang tersisa tinggal demo Streamlit, laporan akhir, dan presentasi penutup.
+Posisi proyek saat ini: seluruh pemodelan, evaluasi, dan laporan akhir sudah tuntas, dan model terbaiknya jelas ResNet50. Demo Streamlit juga sudah jadi dan teruji di lokal. Yang tersisa tinggal menayangkan demo itu ke tautan publik dan presentasi penutup.
 
 <a id="risiko-dan-pertimbangan-etika"></a>
 ## Risiko dan Pertimbangan Etika
@@ -340,8 +351,16 @@ deteksi-deforestasi-sdg15/
 │   ├── persiapan_data.py                 # pipeline ekstrak, periksa, bersihkan, bagi data
 │   ├── ekstrak_fitur.py                  # ekstraksi 9 fitur warna dan tekstur
 │   ├── latih_model_ml.py                 # pelatihan model baseline dan advanced
-│   └── tuning_model_ml.py                # pencarian hyperparameter kedua model
+│   ├── tuning_model_ml.py                # pencarian hyperparameter kedua model
+│   └── evaluasi_akhir_ml.py              # evaluasi akhir dua model machine learning pada data uji
+├── demo/
+│   ├── app.py                            # aplikasi demo Streamlit untuk model ResNet50 final
+│   ├── requirements.txt                  # kebutuhan paket aplikasi demo
+│   ├── contoh/                           # citra contoh dari data uji beserta label sebenarnya
+│   ├── contoh_acak/                      # kolam citra acak dari data uji
+│   └── indonesia/                        # citra satelit Indonesia, termasuk ubin Sentinel-2 Kalimantan
 └── results/
+    ├── hasil_*.json                      # berkas hasil resmi tiap tahap pemodelan dan evaluasi
     └── LAPORAN-PERKEMBANGAN.md           # laporan perkembangan proyek
 ```
 
@@ -358,6 +377,13 @@ python scripts/persiapan_data.py
 ```
 
 Keluaran skrip persiapan data: data bersih dan berkas pembagian di `data/processed/`, beserta `cleaning_log.json` yang mencatat setiap tindakan pembersihan. Sesudah itu, pemodelan machine learning dijalankan dengan `python scripts/ekstrak_fitur.py`, `python scripts/latih_model_ml.py`, dan `python scripts/tuning_model_ml.py`. Notebook pada folder `notebooks/` menyajikan tahapan yang sama secara visual sesuai urutan babnya. Notebook deep learning dijalankan di Google Colab dengan GPU, karena melatih jaringan konvolusi dengan CPU tidak realistis.
+
+Aplikasi demo dijalankan dari folder proyek dengan perintah berikut. Berkas model `model_terbaik.pt` perlu ditaruh di dalam folder `demo/` terlebih dahulu, karena ukurannya sekitar 90 MB dan tidak disimpan di repository ini.
+
+```bash
+pip install -r demo/requirements.txt
+streamlit run demo/app.py
+```
 
 <a id="referensi"></a>
 ## Referensi
