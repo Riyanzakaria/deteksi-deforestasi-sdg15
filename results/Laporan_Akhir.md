@@ -1,3 +1,151 @@
+**ABSTRAK**
+
+Hutan tropis terus menyusut, sedangkan pemantauannya masih banyak dikerjakan secara manual. Penelitian ini mencoba cara yang lebih cepat, yaitu mengajari model pembelajaran mesin membaca citra satelit dan menebak 17 label sekaligus pada tiap citra, termasuk empat label aktivitas manusia penyebab deforestasi, yaitu tebang bakar, penebangan selektif, tambang rakyat, dan tambang konvensional. Data yang dipakai adalah dataset Planet: Understanding the Amazon from Space dari Kaggle, sebanyak 40.479 citra berlabel yang sesudah dibersihkan menjadi 40.478 citra, lalu dibagi menjadi data latih 28.335 citra, data validasi 6.071 citra, dan data uji 6.072 citra. Tiga model dibandingkan dengan protokol yang sama dan dinilai memakai F2-score yang menekankan recall. Model baseline Logistic Regression memperoleh F2 micro 0,7134 pada data uji, model advanced Random Forest memperoleh 0,8207, dan model deep learning ResNet50 dengan transfer learning memperoleh 0,9044 sehingga melewati target proyek sebesar 0,87. Pada label inti, recall ResNet50 mencapai 0,8039 untuk tambang rakyat dan 0,6667 untuk tambang konvensional, sedangkan tebang bakar dan penebangan selektif masih lemah, masing-masing 0,4516 dan 0,4118. Karena label dataset menyatakan keadaan dan jejak pada satu citra bertanggal, keluaran model ini diposisikan sebagai skrining awal untuk menandai citra yang patut diperiksa lebih lanjut, bukan sebagai penentuan akhir terjadinya deforestasi. Model terbaik juga sudah ditayangkan sebagai demo yang dapat dicoba langsung melalui peramban.
+
+Kata kunci: klasifikasi multi-label, citra satelit, deforestasi, ResNet50, F2-score, SDG 15
+
+**KATA PENGANTAR**
+
+Puji syukur kami panjatkan kepada Tuhan Yang Maha Esa karena laporan proyek akhir ini dapat diselesaikan dengan baik. Laporan ini disusun untuk memenuhi tugas mata kuliah Praktisi Data Science pada Program Studi Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Madiun, dengan judul Deteksi Aktivitas Deforestasi Hutan Tropis melalui Klasifikasi Multi-Label Citra Satelit Berbasis Deep Learning.
+
+Kami mengucapkan terima kasih kepada Bapak Gus Nanang Syaifuddiin, S.Kom., M.Kom. selaku dosen pengampu yang telah memberikan arahan selama pengerjaan proyek ini, mulai dari pengajuan ide sampai evaluasi akhir. Terima kasih juga kami sampaikan kepada rekan-rekan kelas 5B yang sudah berbagi pengalaman selama perkuliahan, serta kepada semua pihak yang tidak dapat kami sebutkan satu per satu.
+
+Kami menyadari laporan ini masih jauh dari sempurna, baik dari sisi penulisan maupun kedalaman analisisnya. Kritik dan saran yang membangun sangat kami harapkan agar pekerjaan berikutnya bisa lebih baik. Semoga laporan ini bermanfaat bagi pembaca yang ingin mempelajari penerapan pembelajaran mesin untuk pemantauan hutan.
+
+Madiun, Desember 2026
+
+Kelompok 10
+
+Riyan Zakaria Zulkarnain dan Andrian Maulana
+
+**DAFTAR ISI**
+
+ABSTRAK 2
+
+KATA PENGANTAR 3
+
+DAFTAR ISI 4
+
+DAFTAR TABEL 6
+
+DAFTAR GAMBAR 7
+
+BAB 1 PENDAHULUAN 8
+
+1.1 Latar Belakang 8
+
+1.2 Rumusan Masalah 8
+
+1.3 Tujuan 9
+
+BAB 2 TINJAUAN PUSTAKA DAN KETERKAITAN SDG 10
+
+2.1 Studi Literatur 10
+
+2.2 Keterkaitan dengan SDG 10
+
+BAB 3 METODE 11
+
+3.1 Gambaran Pendekatan 11
+
+3.2 Tabel Learning Problem 11
+
+BAB 4 DATA UNDERSTANDING 13
+
+4.1 Informasi Dataset 13
+
+4.2 Deskripsi Fitur 13
+
+4.3 Analisis Kondisi Data 15
+
+4.4 Eksplorasi Data dan Insight 16
+
+BAB 5 DATA PREPARATION 19
+
+5.1 Data Cleaning 19
+
+5.2 Feature Engineering 19
+
+5.3 Transformasi Data 20
+
+5.4 Splitting Data 20
+
+5.5 Data Balancing 21
+
+5.6 Ringkasan Apa Mengapa Bagaimana 22
+
+BAB 6 MODEL DESIGN 23
+
+6.1 Model Baseline: Logistic Regression 23
+
+6.2 Model Advanced: Random Forest 25
+
+6.3 Model Deep Learning: ResNet50 32
+
+6.4 Evaluasi akhir pada data uji 37
+
+BAB 7 PENUTUP 41
+
+7.1 Kesimpulan 41
+
+7.2 Saran 41
+
+DAFTAR PUSTAKA 43
+
+**DAFTAR TABEL**
+
+Tabel 4.1. Informasi dataset 13
+
+Tabel 4.2. Deskripsi fitur (label) dan jumlah citra 13
+
+Tabel 5.1. Hasil data cleaning 19
+
+Tabel 5.2. Jumlah sampel dan label inti pada tiap bagian data 21
+
+Tabel 5.3. Ringkasan apa mengapa bagaimana persiapan data 22
+
+Tabel 6.1. Hyperparameter model baseline 24
+
+Tabel 6.2. Parameter awal model advanced 26
+
+Tabel 6.3. Perbandingan hasil baseline dan advanced per label pada validation set 26
+
+Tabel 6.4. Parameter terbaik hasil tuning kedua model 28
+
+Tabel 6.5. Skor data validasi sebelum dan sesudah tuning 29
+
+Tabel 6.6. Perbandingan skor latih dan validasi untuk pemeriksaan overfitting 30
+
+Tabel 6.7. Susunan arsitektur dan jumlah parameter model deep learning 33
+
+Tabel 6.8. Nilai loss pada setiap batch dalam sanity check 35
+
+Tabel 6.9. Hasil akhir ketiga model pada data uji 37
+
+Tabel 6.10. Hasil per label pada data uji 38
+
+**DAFTAR GAMBAR**
+
+Gambar 4.1. Distribusi 17 label pada 40.479 citra berlabel, dihitung berdasarkan kehadiran per citra 16
+
+Gambar 4.2. Sebaran jumlah label pada satu citra 17
+
+Gambar 4.3. Contoh citra berlabel primary, slash_burn, dan artisinal_mine 18
+
+Gambar 6.1. Perbandingan awal F2 baseline dan advanced per label pada data validasi 27
+
+Gambar 6.2. Skor cross-validation delapan kandidat Random Forest 29
+
+Gambar 6.3. Skor Logistic Regression pada data validasi sebelum dan sesudah tuning 30
+
+Gambar 6.4. Skor Random Forest pada data validasi sebelum dan sesudah tuning 30
+
+Gambar 6.5. Kontrol overfitting Random Forest, skor data latih dibandingkan data validasi 31
+
+Gambar 6.6. Perbandingan F2 micro ketiga model pada data uji 38
+
+Gambar 6.7. Recall ResNet50 per label pada data uji 39
+
 ## Bab 1 Pendahuluan
 
 ### 1.1 Latar Belakang
@@ -142,11 +290,23 @@ Dari sisi noise, label dataset ini dibuat secara crowdsourcing oleh banyak pelab
 
 Eksplorasi data dilakukan pada notebook 01\_learning\_problem\_eda dengan empat visualisasi. Visualisasi pertama adalah distribusi 17 label, yang memperlihatkan ketidakseimbangan ekstrem sebagaimana dibahas pada subbab 4.3. Insight utamanya adalah akurasi tidak layak menjadi ukuran utama keberhasilan model, karena model yang selalu menebak label umum akan tampak berhasil padahal gagal pada label langka yang justru penting. Karena itu penelitian ini memakai F2-score dan recall per label sebagai ukuran.
 
+Gambar 4.1 memperlihatkan sebaran jumlah citra untuk tiap label. Batang label umum jauh lebih panjang daripada batang label inti, yang hampir tidak terlihat pada skala yang sama.
+
+![Gambar 4.1. Distribusi 17 label pada 40.479 citra berlabel, dihitung berdasarkan kehadiran per citra](gambar/distribusi-label.png)
+
 Visualisasi kedua adalah sebaran jumlah label per citra. Rata rata 2,87 label per citra dan maksimum 9 label membuktikan bahwa tugas ini benar benar klasifikasi multi-label, sebab satu potret dapat berisi hutan, sungai, dan jalan sekaligus. Keluaran model karenanya berbentuk 17 keputusan ya atau tidak, bukan pemilihan satu kelas.
+
+Sebaran jumlah label pada tiap citra ditunjukkan pada Gambar 4.2. Sebagian besar citra membawa dua sampai lima label sekaligus.
+
+![Gambar 4.2. Sebaran jumlah label pada satu citra](gambar/sebaran-jumlah-label.png)
 
 Visualisasi ketiga adalah ko-okurensi label cuaca. Pada data yang bersih setiap citra memiliki tepat satu label cuaca, dengan clear mendominasi sebanyak 28.431 citra dan cloudy paling sedikit sebanyak 2.089 citra. Dominasi cuaca cerah menguntungkan karena isi lahan terlihat jelas, tetapi model tetap harus menghadapi citra berawan dan berkabut yang lebih sulit dibaca.
 
 Visualisasi keempat adalah contoh citra untuk label label penting. Dari pengamatan contoh citra, pola slash\_burn dan pertambangan relatif mudah dikenali mata karena bekas bakar yang gelap serta galian dan kolam tambang tampak kontras terhadap hutan hijau. Sebaliknya pola selective\_logging jauh lebih halus karena hutan masih tampak utuh dari atas. Perbedaan tingkat kesulitan ini menjadi dasar perkiraan bahwa selective\_logging akan menjadi label tersulit bagi model, dan menjadi alasan tambahan mengapa hasil evaluasi harus dilaporkan per label di samping angka global.
+
+Contoh citranya dapat dilihat pada Gambar 4.3. Baris atas adalah hutan primer yang masih utuh, sedangkan dua baris di bawahnya memperlihatkan bekas tebang bakar dan galian tambang rakyat yang tampak kontras terhadap hutan di sekitarnya.
+
+![Gambar 4.3. Contoh citra berlabel primary, slash_burn, dan artisinal_mine](gambar/contoh-citra-label.png)
 
 **BAB 5 DATA PREPARATION**
 
@@ -314,11 +474,13 @@ Perbandingan awal kedua model pada data validasi dirangkum pada Tabel 6.3. Secar
 | slash\_burn | 32 | 0,0591 | 0,7188 | 0,0000 | 0,0000 |
 | water | 1111 | 0,5159 | 0,5968 | 0,2789 | 0,2439 |
 
+Gambar 6.1 menyajikan perbandingan yang sama dalam bentuk grafik, sehingga label yang F2-nya jatuh ke nol pada model advanced mudah terlihat.
+
+![Gambar 6.1. Perbandingan awal F2 baseline dan advanced per label pada data validasi](gambar/perbandingan-baseline-advanced.png)
+
 Namun temuan terpenting dari perbandingan ini ada pada label langka. Pada threshold 0,5, F2 model advanced bernilai nol pada blow\_down, blooming, conventional\_mine, selective\_logging, dan slash\_burn, karena peluang kelas langka dari kumpulan pohon jarang melewati 0,5, dan recall artisinal\_mine turun dari 0,9020 menjadi 0,2941. Artinya model advanced lebih baik sebagai model keseluruhan, tetapi pada tahap ini baseline justru lebih dapat diandalkan untuk menangkap label inti aktivitas manusia yang menjadi fokus proyek. Perbandingan ini masih bersifat awal karena model advanced berjalan dengan parameter awal dan threshold kedua model sama sama tetap.
 
 Kesimpulan tahap Model Design adalah kedua model pertama berhasil dilatih dan terdokumentasi beserta justifikasinya, dengan skor validasi baseline 0,6954 dan advanced 0,7758. Dua tuas perbaikan yang jelas untuk tahap berikutnya adalah threshold per label yang disetel pada data validasi dan fitur yang lebih kaya. Di atas keduanya, model deep learning yang membaca piksel secara langsung diharapkan membantu pola halus yang hilang dari 9 angka ringkasan warna dan tekstur. Data uji tetap belum disentuh dan disimpan untuk penilaian akhir.
-
-**BAB 6 MODEL DESIGN**
 
 **6.2.4 Tuning hyperparameter**
 
@@ -335,7 +497,11 @@ Pada model advanced, ruang pencariannya lebih besar sehingga dipakai pencarian a
 | Logistic Regression | GridSearchCV, 10 kombinasi | C = 20,0; class\_weight = tidak dipakai (None) | 0,7117 |
 | Random Forest | Pencarian acak, 8 kandidat | max\_depth = 30; min\_samples\_leaf = 2; max\_features = log2; class\_weight = balanced; n\_estimators final = 200 | 0,8135 |
 
-Hasil penilaian pada data validasi sebelum dan sesudah tuning dirangkum pada Tabel 6.5. Model advanced membaik dengan jelas: F2 micro naik dari 0,7758 menjadi 0,8160, yaitu naik 0,0402 poin, dan kenaikan itu terjadi bersamaan pada F2 macro dan recall micro, sehingga perbaikan tidak hanya datang dari label yang umum. Model baseline juga naik pada metrik utama, dari 0,6954 menjadi 0,7158, tetapi pembacaan hasil baseline memerlukan catatan khusus yang ditulis pada paragraf sesudah tabel.
+Hasil penilaian pada data validasi sebelum dan sesudah tuning dirangkum pada Tabel 6.5.
+
+Skor cross-validation kedelapan kandidat Random Forest ditunjukkan pada Gambar 6.2. Kandidat keenam yang terpilih unggul tipis dari kandidat kelima.
+
+![Gambar 6.2. Skor cross-validation delapan kandidat Random Forest](gambar/cv-kandidat-random-forest.png) Model advanced membaik dengan jelas: F2 micro naik dari 0,7758 menjadi 0,8160, yaitu naik 0,0402 poin, dan kenaikan itu terjadi bersamaan pada F2 macro dan recall micro, sehingga perbaikan tidak hanya datang dari label yang umum. Model baseline juga naik pada metrik utama, dari 0,6954 menjadi 0,7158, tetapi pembacaan hasil baseline memerlukan catatan khusus yang ditulis pada paragraf sesudah tabel.
 
 **Tabel 6.5. Skor data validasi sebelum dan sesudah tuning**
 
@@ -343,6 +509,12 @@ Hasil penilaian pada data validasi sebelum dan sesudah tuning dirangkum pada Tab
 | --- | --- | --- | --- | --- | --- | --- |
 | Logistic Regression | 0,6954 | 0,7158 | 0,4539 | 0,2762 | 0,8213 | 0,6867 |
 | Random Forest | 0,7758 | 0,8160 | 0,3560 | 0,4933 | 0,7544 | 0,8316 |
+
+Perubahan skor kedua model sebelum dan sesudah tuning divisualkan pada Gambar 6.3 dan Gambar 6.4. Pada baseline, kenaikan F2 micro berjalan berlawanan arah dengan penurunan F2 macro dan recall micro, sedangkan pada Random Forest ketiganya naik bersama.
+
+![Gambar 6.3. Skor Logistic Regression pada data validasi sebelum dan sesudah tuning](gambar/tuning-baseline.png)
+
+![Gambar 6.4. Skor Random Forest pada data validasi sebelum dan sesudah tuning](gambar/tuning-random-forest.png)
 
 Catatan jujur untuk baseline adalah sebagai berikut. Parameter terbaik menurut skor cross-validation ternyata dicapai dengan melepas class\_weight balanced dan menaikkan C menjadi 20,0, yang berarti regularisasi diperlemah dan kelas mayoritas dibiarkan mendominasi. Akibatnya F2 micro memang naik, tetapi F2 macro turun tajam dari 0,4539 menjadi 0,2762 dan recall micro turun dari 0,8213 menjadi 0,6867. Penurunan F2 macro menunjukkan kinerja rata rata per label memburuk: model hasil tuning lebih jarang menebak label langka, sehingga ketepatannya pada label umum naik tetapi cakupannya pada label langka menyempit. Padahal label langka pada proyek ini justru memuat label inti aktivitas manusia seperti slash\_burn, selective\_logging, dan kedua label tambang, dan metrik F2 sendiri memberi bobot lebih besar pada recall. Dengan demikian hasil tuning baseline dibaca dua sisi: secara angka utama ia lebih baik daripada parameter awal, tetapi secara perilaku per label ia kurang setia pada tujuan proyek. Konfigurasi awal dengan class\_weight balanced tetap dipertahankan sebagai pembanding pada tahap evaluasi, dan temuan ini menjadi pelajaran bahwa fungsi skor tunggal pada pencarian hyperparameter dapat menggeser perilaku model ke arah yang tidak diinginkan bila tidak dibaca bersama metrik per label.
 
@@ -358,6 +530,10 @@ Overfitting diperiksa dengan membandingkan skor F2 micro model pada data latih d
 | Random Forest | Sesudah tuning | 0,9760 | 0,8160 | 0,1600 |
 | Logistic Regression | Sebelum tuning | 0,6963 | 0,6954 | 0,0009 |
 | Logistic Regression | Sesudah tuning | 0,7120 | 0,7158 | -0,0039 |
+
+Selisih skor latih dan validasi pada Random Forest sebelum dan sesudah tuning terlihat pada Gambar 6.5.
+
+![Gambar 6.5. Kontrol overfitting Random Forest, skor data latih dibandingkan data validasi](gambar/kontrol-overfitting.png)
 
 Random Forest dengan parameter awal menunjukkan overfitting yang nyata. Skor latihnya sempurna, yaitu 1,0000, sedangkan skor validasinya hanya 0,7758, sehingga selisihnya 0,2242. Keadaan ini sesuai dengan sifat parameter awalnya: kedalaman pohon tidak dibatasi dan min\_samples\_leaf bernilai 1, sehingga tiap pohon dapat tumbuh sampai menghafal contoh latihnya satu per satu. Sesudah tuning, skor latih turun menjadi 0,9760 dan skor validasi naik menjadi 0,8160, sehingga selisih menyempit menjadi 0,1600. Penyempitan ini datang dari parameter hasil pencarian itu sendiri, terutama max\_depth 30 yang membatasi kedalaman pohon dan min\_samples\_leaf 2 yang melarang daun berisi satu contoh, ditambah max\_features log2 yang memperkecil himpunan fitur pada tiap pemisahan. Artinya pada model ini tuning berperan ganda: menaikkan skor validasi sekaligus mengendalikan overfitting, tanpa perlu menambah data atau mengubah fitur.
 
@@ -448,6 +624,10 @@ Data uji dibuka pertama kali pada 9 Desember 2026, sesudah seluruh keputusan pem
 
 Dua model machine learning memperoleh hasil yang sangat dekat dengan angka validasinya, yaitu 0,7158 untuk Logistic Regression dan 0,8160 untuk Random Forest, sehingga tidak ada penurunan yang mengagetkan ketika model berpindah ke data yang belum pernah dilihat. ResNet50 memperoleh F2 micro 0,9044 dan dengan itu melewati target proyek sebesar 0,87 pada penilaian resminya. Sebagai pembanding, bila threshold ResNet50 diseragamkan pada 0,5, skornya adalah 0,8764. Angka itu menunjukkan dua hal sekaligus: modelnya sendiri sudah berada di atas target dan di atas kedua model lain, dan penyetelan threshold per label memberi tambahan sekitar 0,028 poin di atasnya.
 
+Perbandingan ketiga model terhadap target proyek ditunjukkan pada Gambar 6.6. Hanya ResNet50 yang melewati garis target 0,87.
+
+![Gambar 6.6. Perbandingan F2 micro ketiga model pada data uji](gambar/perbandingan-f2-data-uji.png)
+
 Hasil per label pada data uji disajikan pada Tabel 6.10. Polanya meneruskan apa yang terlihat pada validasi. Label yang umum dan berpola jelas, seperti primary, clear, dan partly_cloudy, hampir sempurna pada ResNet50. Pada label inti aktivitas manusia hasilnya terbagi dua. Artisinal_mine mencapai F2 0,7854 dengan recall 0,8039 dan conventional_mine mencapai 0,6944 dengan recall 0,6667, keduanya jauh di atas capaian dua model klasik pada label yang sama. Selective_logging dan slash_burn tetap lemah dengan F2 0,3571 dan 0,2465, walaupun recall slash_burn sebesar 0,4516 menunjukkan model masih menangkap hampir separuh contohnya. Blow_down kembali bernilai nol: dari 15 contoh positif pada data uji tidak ada satu pun yang terdeteksi, sama seperti pada validasi.
 
 **Tabel 6.10. Hasil per label pada data uji**
@@ -471,6 +651,10 @@ Hasil per label pada data uji disajikan pada Tabel 6.10. Polanya meneruskan apa 
 | selective_logging | 51 | 0.0000 | 0.1025 | 0.3571 | 0.4118 |
 | slash_burn | 31 | 0.0000 | 0.1515 | 0.2465 | 0.4516 |
 | water | 1112 | 0.1850 | 0.5240 | 0.7939 | 0.8327 |
+
+Recall ResNet50 untuk seluruh label pada data uji disajikan pada Gambar 6.7, dengan label inti aktivitas manusia ditandai warna merah.
+
+![Gambar 6.7. Recall ResNet50 per label pada data uji](gambar/recall-per-label-resnet50.png)
 
 Kelemahan pada label langka itu bukan kejutan yang muncul di data uji, melainkan pola yang sama sejak validasi, dan penyebabnya dapat ditunjuk dengan cukup jelas. Contoh positifnya memang sangat sedikit, hanya 15 sampai 51 citra pada data uji untuk label inti dan blow_down, dan pola visualnya halus pada resolusi 3,7 meter per piksel: celah tebangan selektif dan bekas bakar kecil mudah tertutup oleh tutupan lahan di sekitarnya. Dengan keadaan itu, keluaran model pada penelitian ini memang paling tepat diposisikan sebagai skrining awal yang menandai citra yang patut diperiksa lebih lanjut, bukan sebagai penentuan akhir bahwa suatu aktivitas benar benar terjadi.
 
