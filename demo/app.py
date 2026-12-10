@@ -6,6 +6,7 @@ bahasa Indonesia. Susunan halamannya memakai tata letak panel samping
 dan kartu, dengan sentuhan CSS supaya tampilannya lebih rapi.
 """
 import random
+import urllib.request
 from pathlib import Path
 
 import streamlit as st
@@ -89,6 +90,16 @@ siapkan = transforms.Compose([
 @st.cache_resource
 def muat_model():
     berkas = Path(__file__).resolve().parent / "model_terbaik.pt"
+    if not berkas.exists():
+        # File modelnya tidak ikut di repo GitHub karena ukurannya 90 MB,
+        # jadi ditaruh di Hugging Face dan diunduh sekali saat aplikasi
+        # pertama kali dibuka.
+        url = ("https://huggingface.co/cla1roo/deteksi-deforestasi-resnet50"
+               "/resolve/main/model_terbaik.pt")
+        with st.spinner("Mengunduh model dari Hugging Face, tunggu sebentar..."):
+            sementara = berkas.with_suffix(".pt.unduh")
+            urllib.request.urlretrieve(url, sementara)
+            sementara.rename(berkas)
     model = models.resnet50(weights=None)
     model.fc = torch.nn.Sequential(
         torch.nn.Dropout(0.3),
