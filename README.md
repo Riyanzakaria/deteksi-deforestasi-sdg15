@@ -522,7 +522,7 @@ Model ResNet50 final dibungkus menjadi aplikasi demo berbasis Streamlit di folde
 
 Sumber citra yang tersedia di dalam demo ada empat macam. Contoh dari data uji yang label sebenarnya diketahui, citra acak dari data uji, citra satelit Indonesia, dan unggahan citra sendiri. Untuk Indonesia, selain dua citra NASA berskala wilayah besar, demo ini juga memuat empat ubin Sentinel-2 di atas Kalimantan Tengah yang dipotong 256 x 256 piksel pada resolusi 10 meter per piksel, sebanding dengan ukuran citra latih Planet. Citra Indonesia tidak punya label sebenarnya, jadi hasil model di atasnya murni untuk mencoba dan tidak dinilai benar atau salahnya.
 
-Aplikasi ini sudah diuji jalan di komputer lokal dengan model aslinya. Yang belum dikerjakan adalah menayangkannya ke Streamlit Community Cloud supaya bisa dibuka lewat tautan publik.
+Aplikasi ini sudah tayang online dan bisa dibuka di https://deteksi-deforestasi-sdg15.streamlit.app. File modelnya tidak ikut di repository ini karena ukurannya sekitar 90 MB, jadi ditaruh di Hugging Face pada https://huggingface.co/cla1roo/deteksi-deforestasi-resnet50 dan aplikasi mengunduhnya otomatis saat pertama kali dibuka.
 
 <a id="kemajuan-proyek"></a>
 ## Kemajuan Proyek
@@ -542,10 +542,10 @@ Ringkasan status seluruh pekerjaan, mengikuti urutan bab di atas:
 | Pelatihan penuh deep learning (Bab 6.3.6) | Selesai | ResNet50 dilatih penuh di Colab pada 7 Desember 2026. F2 micro validasi 0,8782 pada threshold 0,5 dan 0,9064 sesudah threshold per label disetel; rincian per tahap ada pada notebook 05 dan results/hasil_tahap4.json |
 | Evaluasi akhir pada data uji (Bab 6.4) | Selesai | Ketiga model dibandingkan satu kali pada data uji 6.072 citra pada 9 Desember 2026. Logistic Regression 0,7134, Random Forest 0,8207, dan ResNet50 0,9044 dengan threshold beku, melewati target proyek 0,87 |
 | Laporan akhir | Selesai | Laporan lengkap Bab 1 sampai Bab 7 dan daftar pustaka, selesai pada 9 Desember 2026 |
-| Demo Streamlit | Selesai dibangun, belum ditayangkan | Aplikasi demo memakai model ResNet50 final dan sudah diuji lokal; penayangan ke Streamlit Community Cloud belum dikerjakan |
+| Demo Streamlit | Selesai dan sudah tayang | Aplikasi demo memakai model ResNet50 final dan bisa dibuka di https://deteksi-deforestasi-sdg15.streamlit.app. File modelnya ditaruh di Hugging Face dan diunduh aplikasi saat pertama dibuka |
 | Presentasi penutup | Berikutnya | Presentasi proyek akhir di Minggu 16 |
 
-Posisi proyek saat ini: seluruh pemodelan, evaluasi, dan laporan akhir sudah tuntas, dan model terbaiknya jelas ResNet50. Demo Streamlit juga sudah jadi dan teruji di lokal. Yang tersisa tinggal menayangkan demo itu ke tautan publik dan presentasi penutup.
+Posisi proyek saat ini: seluruh pemodelan, evaluasi, dan laporan akhir sudah tuntas, dan model terbaiknya jelas ResNet50. Demo Streamlit juga sudah tayang online. Yang tersisa tinggal video pembahasan dan presentasi penutup.
 
 <a id="risiko-dan-pertimbangan-etika"></a>
 ## Risiko dan Pertimbangan Etika
